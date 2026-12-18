@@ -10,7 +10,15 @@
  * ---------------------------------------------------------------------------
  */
 import { writeFile, mkdir } from "node:fs/promises";
-import { renderStatsSVG, renderStreakSVG, renderAboutSVG, renderStackSVG } from "./generate-readme-assets.mjs";
+import {
+  renderStatsSVG,
+  renderStreakSVG,
+  renderAboutSVG,
+  renderStackSVG,
+  renderGitPushFooterSVG,
+  renderContactIconSVG,
+  CONTACTS,
+} from "./generate-readme-assets.mjs";
 
 // Dados de exemplo (formato igual ao que a query GraphQL real devolve)
 function fakeData() {
@@ -89,6 +97,12 @@ async function main() {
     ["about-light.svg", renderAboutSVG("light")],
     ["stack-dark.svg", renderStackSVG("dark")],
     ["stack-light.svg", renderStackSVG("light")],
+    ["footer-dark.svg", renderGitPushFooterSVG("dark")],
+    ["footer-light.svg", renderGitPushFooterSVG("light")],
+    ...CONTACTS.flatMap((c) => [
+      [`contact-${c.key}-dark.svg`, renderContactIconSVG("dark", c)],
+      [`contact-${c.key}-light.svg`, renderContactIconSVG("light", c)],
+    ]),
   ];
   for (const [name, svg] of jobs) {
     await writeFile(new URL(name, outDir), svg, "utf-8");

@@ -33,6 +33,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { ICONS } from "./icons-data.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "..", "assets");
@@ -273,22 +274,40 @@ const KEYFRAMES = `
  * fundo branco so fica sujo, e o video também mostra a versão clara "limpa".
  */
 function sharedDefs(t, themeName) {
+  // Versao simplificada do glow: so feGaussianBlur (dois passes, um fechado e
+  // um largo) + feMerge empilhando blur-largo, blur-fechado e o original por
+  // cima. Antes isso passava por feColorMatrix pra "turbinar" o alfa do
+  // halo, mas esse primitivo e o menos suportado de forma consistente entre
+  // motores/host de renderizacao (ficou confirmado que, no navegador
+  // embutido do app desktop dele, os cartoes "stats" e "streak" renderizavam
+  // sem glow nenhum enquanto about/stack/banner glowed normal -- mesmo
+  // definicao de filtro, SVG identico; a diferenca pratica entre eles e o
+  // tamanho/numero de grupos <g filter=...> que o stats/streak tem). Repetir
+  // o blur fechado 2x no feMerge recupera a intensidade do halo sem precisar
+  // do feColorMatrix.
   const glowFilter =
     themeName === "dark"
-      ? `<filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
-           <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blurTight" />
-           <feColorMatrix in="blurTight" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.8 0" result="blurTightA" />
-           <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blurWide" />
-           <feColorMatrix in="blurWide" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.85 0" result="blurWideA" />
+      ? `<filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+           <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur1" />
+           <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur2" />
            <feMerge>
-             <feMergeNode in="blurWideA" />
-             <feMergeNode in="blurTightA" />
+             <feMergeNode in="blur2" />
+             <feMergeNode in="blur1" />
+             <feMergeNode in="blur1" />
              <feMergeNode in="SourceGraphic" />
            </feMerge>
          </filter>`
       : `<filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-           <feMergeNode />
-         </filter>`; // tema claro: filtro "no-op" (sem halo), mantem o id valido
+           <feMerge>
+             <feMergeNode in="SourceGraphic" />
+           </feMerge>
+         </filter>`;
+      // tema claro: filtro "no-op" (sem halo -- fundo branco com glow vermelho
+      // forte fica sujo). IMPORTANTE: um <feMergeNode> sem um <feMerge> pai e
+      // invalido; um filtro invalido faz o elemento inteiro sumir (a saida
+      // vira transparente), nao so o efeito. Foi exatamente isso que deixava
+      // os cartoes em branco no tema claro -- corrigido envolvendo com
+      // <feMerge> de verdade (ainda e um no-op: so repassa a imagem original).
 
   return `<defs>
     ${glowFilter}
@@ -577,56 +596,74 @@ function renderAboutSVG(themeName) {
 //     2 faces em vez de uma lista de texto gigante.
 // -----------------------------------------------------------------------
 
+// Cada item pode trazer um "icon": a chave correspondente em ICONS
+// (scripts/icons-data.mjs, glifos reais do simple-icons). Quem nao tem icone
+// disponivel em lugar nenhum (confirmado: AWS, Power BI, VS Code, dbt,
+// Apache Iceberg, SeaweedFS) continua mostrando a sigla em texto, igual
+// antes -- nenhum item muda de lugar ou é removido, so ganha o icone quando
+// existe um de verdade.
 const STACK_FRONT = [
-  { abbr: "PY", name: "Python" },
+  { abbr: "PY", name: "Python", icon: "python" },
   { abbr: "SQL", name: "SQL" },
-  { abbr: "PG", name: "PostgreSQL" },
+  { abbr: "PG", name: "PostgreSQL", icon: "postgresql" },
   { abbr: "DBT", name: "dbt" },
-  { abbr: "DUCK", name: "DuckDB" },
-  { abbr: "SPK", name: "Spark" },
-  { abbr: "TRI", name: "Trino" },
+  { abbr: "DUCK", name: "DuckDB", icon: "duckdb" },
+  { abbr: "SPK", name: "Spark", icon: "apachespark" },
+  { abbr: "TRI", name: "Trino", icon: "trino" },
   { abbr: "ICE", name: "Iceberg" },
   { abbr: "SWFS", name: "SeaweedFS" },
   { abbr: "AWS", name: "AWS" },
   { abbr: "PBI", name: "Power BI" },
-  { abbr: "DOCK", name: "Docker" },
-  { abbr: "GIT", name: "Git" },
-  { abbr: "JUP", name: "Jupyter" },
+  { abbr: "DOCK", name: "Docker", icon: "docker" },
+  { abbr: "GIT", name: "Git", icon: "git" },
+  { abbr: "JUP", name: "Jupyter", icon: "jupyter" },
 ];
 
 const STACK_BACK = [
-  { abbr: "JS", name: "JavaScript" },
-  { abbr: "TS", name: "TypeScript" },
-  { abbr: "JAVA", name: "Java" },
-  { abbr: "RCT", name: "React" },
-  { abbr: "NODE", name: "Node.js" },
-  { abbr: "EXP", name: "Express" },
-  { abbr: "FLSK", name: "Flask" },
-  { abbr: "FAPI", name: "FastAPI" },
-  { abbr: "PHP", name: "PHP" },
-  { abbr: "MYSQ", name: "MySQL" },
-  { abbr: "MONG", name: "MongoDB" },
-  { abbr: "FIG", name: "Figma" },
-  { abbr: "VITE", name: "Vite" },
-  { abbr: "TAIL", name: "Tailwind" },
-  { abbr: "SUPA", name: "Supabase" },
-  { abbr: "GH", name: "GitHub" },
+  { abbr: "JS", name: "JavaScript", icon: "javascript" },
+  { abbr: "TS", name: "TypeScript", icon: "typescript" },
+  { abbr: "JAVA", name: "Java", icon: "openjdk" },
+  { abbr: "RCT", name: "React", icon: "react" },
+  { abbr: "NODE", name: "Node.js", icon: "nodedotjs" },
+  { abbr: "EXP", name: "Express", icon: "express" },
+  { abbr: "FLSK", name: "Flask", icon: "flask" },
+  { abbr: "FAPI", name: "FastAPI", icon: "fastapi" },
+  { abbr: "PHP", name: "PHP", icon: "php" },
+  { abbr: "MYSQ", name: "MySQL", icon: "mysql" },
+  { abbr: "MONG", name: "MongoDB", icon: "mongodb" },
+  { abbr: "FIG", name: "Figma", icon: "figma" },
+  { abbr: "VITE", name: "Vite", icon: "vite" },
+  { abbr: "TAIL", name: "Tailwind", icon: "tailwindcss" },
+  { abbr: "SUPA", name: "Supabase", icon: "supabase" },
+  { abbr: "GH", name: "GitHub", icon: "github" },
   { abbr: "VSC", name: "VS Code" },
-  { abbr: "LC", name: "LangChain" },
-  { abbr: "N8N", name: "n8n" },
-  { abbr: "OBS", name: "Obsidian" },
-  { abbr: "CHT", name: "Chart.js" },
+  { abbr: "LC", name: "LangChain", icon: "langchain" },
+  { abbr: "N8N", name: "n8n", icon: "n8n" },
+  { abbr: "OBS", name: "Obsidian", icon: "obsidian" },
+  { abbr: "CHT", name: "Chart.js", icon: "chartdotjs" },
+  { abbr: "MDB", name: "MariaDB", icon: "mariadb" },
+  { abbr: "QLIK", name: "Qlik Sense", icon: "qlik" },
+  { abbr: "JIRA", name: "Jira", icon: "jira" },
+  { abbr: "PROM", name: "Prometheus", icon: "prometheus" },
+  { abbr: "DD", name: "DataDog", icon: "datadog" },
 ];
 
 function renderStackSVG(themeName) {
   const t = THEMES[themeName];
   const W = 900;
-  const H = 380;
   const cols = 7;
   const tileSlot = 112;
   const rowSlot = 74;
   const originX = 54;
   const originY = 96;
+  // altura dinamica: a face de tras agora tem 26 itens (21 + 5 novos do
+  // currículo), entao precisa de 4 linhas em vez de 3 -- cresce a partir do
+  // maior numero de linhas entre as 2 faces, pra nunca cortar nada.
+  const rows = Math.max(
+    Math.ceil(STACK_FRONT.length / cols),
+    Math.ceil(STACK_BACK.length / cols)
+  );
+  const H = originY + rows * rowSlot + 46;
 
   function buildFace(items) {
     let svg = "";
@@ -637,7 +674,15 @@ function renderStackSVG(themeName) {
       const slotY = originY + row * rowSlot;
       const delay = i * 55;
       svg += `<rect class="cell" style="animation-delay:${delay}ms" x="${slotX - 23}" y="${slotY}" width="46" height="46" rx="6" fill="${t.fg}" />`;
-      svg += `<text class="cell" style="animation-delay:${delay}ms" x="${slotX}" y="${slotY + 29}" text-anchor="middle" fill="${t.bg}" font-size="10" font-family="monospace" font-weight="bold">${esc(item.abbr)}</text>`;
+      const iconMarkup = item.icon && ICONS[item.icon];
+      if (iconMarkup) {
+        // icone real (simple-icons, viewBox 0 0 24 24), 24x24 centralizado
+        // no tile de 46x46, preenchido com a cor de fundo do tema (igual a
+        // sigla em texto fazia: glifo escuro em cima do quadrado vermelho).
+        svg += `<svg class="cell" style="animation-delay:${delay}ms" x="${slotX - 12}" y="${slotY + 5}" width="24" height="24" viewBox="0 0 24 24" fill="${t.bg}">${iconMarkup}</svg>`;
+      } else {
+        svg += `<text class="cell" style="animation-delay:${delay}ms" x="${slotX}" y="${slotY + 29}" text-anchor="middle" fill="${t.bg}" font-size="10" font-family="monospace" font-weight="bold">${esc(item.abbr)}</text>`;
+      }
       svg += `<text x="${slotX}" y="${slotY + 62}" text-anchor="middle" fill="${t.textDim}" font-size="10" font-family="monospace">${esc(item.name)}</text>`;
     });
     return svg;
@@ -657,6 +702,77 @@ function renderStackSVG(themeName) {
     <text x="24" y="64" fill="${t.fg}" font-size="13" font-family="monospace" font-weight="bold">+ outros conhecimentos</text>
     ${buildFace(STACK_BACK)}
   </g>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
+// 5d) Cartoes de contato: um quadrado-icone por rede (GitHub, LinkedIn,
+//     Email -- sem Instagram, a pedido do Reynas), cada um num arquivo SVG
+//     separado. E separado (em vez de 1 SVG so com os 3) porque, quando o
+//     README embeda um SVG via <picture>/<img>, o navegador trata ele como
+//     imagem pura: um <a> DENTRO do SVG nao fica clicavel. A forma de cada
+//     icone abrir o link certo e o proprio README.md envolver cada <picture>
+//     num <a href="..."> por fora -- por isso 1 arquivo por rede.
+// -----------------------------------------------------------------------
+
+const CONTACTS = [
+  { key: "github", label: "github", icon: "github" },
+  { key: "linkedin", label: "linkedin", icon: "linkedin" },
+  { key: "email", label: "email", icon: "gmail" },
+];
+
+function renderContactIconSVG(themeName, contact) {
+  const t = THEMES[themeName];
+  const W = 84;
+  const H = 84;
+  const iconMarkup = ICONS[contact.icon];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <g filter="url(#glow)">
+    <rect class="cell" x="6" y="6" width="${W - 12}" height="${H - 12}" rx="14" fill="${t.fg}" />
+    <circle class="today-ring" cx="${W / 2}" cy="${H / 2}" r="${W / 2 - 3}" fill="none" stroke="${t.fg}" stroke-width="1.5" />
+    <svg x="${W / 2 - 18}" y="${H / 2 - 18}" width="36" height="36" viewBox="0 0 24 24" fill="${t.bg}">${iconMarkup}</svg>
+  </g>
+  <text x="${W / 2}" y="${H - 4}" text-anchor="middle" fill="${t.textDim}" font-size="9" font-family="monospace">${esc(contact.label)}</text>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
+// 5e) Rodape "$ git push origin main" -- a barra de progresso feita de
+//     quadrados que enche (e esvazia, e enche nde novo, pra sempre), igual
+//     ao print que o Reynas mandou do video de referencia em 0:13.
+// -----------------------------------------------------------------------
+
+function renderGitPushFooterSVG(themeName) {
+  const t = THEMES[themeName];
+  const W = 900;
+  const H = 130;
+  const barX = 24;
+  const barY = 92;
+  const barW = W - 48;
+  const cellW = 10;
+  const cellGap = 4;
+  const count = Math.floor(barW / (cellW + cellGap));
+  // atraso crescente da esquerda pra direita: durante os primeiros ~74% do
+  // ciclo de 4s, os quadrados vao "enchendo" a barra em sequencia (como o
+  // "Writing objects: xx%" do git de verdade subindo), ficam todos cheios
+  // juntos por um tempo, e then somem juntos pra recomecar o loop.
+  const spanMs = 2800; // janela de preenchimento dentro do ciclo de 4s
+  let barSvg = "";
+  for (let i = 0; i < count; i++) {
+    const x = barX + i * (cellW + cellGap);
+    const delay = Math.round((i / count) * spanMs);
+    barSvg += `<rect class="cell" style="animation-delay:${delay}ms" x="${x}" y="${barY}" width="${cellW}" height="18" rx="2" fill="${t.fg}" />`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
+  <text x="${barX}" y="36" fill="${t.fg}" font-size="15" font-family="monospace" font-weight="bold">$ git push origin main</text>
+  <text x="${barX}" y="62" fill="${t.textDim}" font-size="13" font-family="monospace">Writing objects: 100% (2,400/2,400), done.</text>
+  <g filter="url(#glow)">${barSvg}</g>
 </svg>`;
 }
 
@@ -692,6 +808,12 @@ async function main() {
     ["about-light.svg", renderAboutSVG("light")],
     ["stack-dark.svg", renderStackSVG("dark")],
     ["stack-light.svg", renderStackSVG("light")],
+    ["footer-dark.svg", renderGitPushFooterSVG("dark")],
+    ["footer-light.svg", renderGitPushFooterSVG("light")],
+    ...CONTACTS.flatMap((c) => [
+      [`contact-${c.key}-dark.svg`, renderContactIconSVG("dark", c)],
+      [`contact-${c.key}-light.svg`, renderContactIconSVG("light", c)],
+    ]),
   ];
 
   for (const [name, svg] of jobs) {
@@ -719,6 +841,9 @@ export {
   renderStreakSVG,
   renderAboutSVG,
   renderStackSVG,
+  renderContactIconSVG,
+  renderGitPushFooterSVG,
+  CONTACTS,
   THEMES,
   esc,
   square,
