@@ -152,13 +152,39 @@ Pipelines e rotinas de engenharia de dados (extração, tratamento, carga e qual
 **ATI-PE — Agência Estadual de Tecnologia da Informação** · Estagiário de Data Science · out/2025 – out/2026
 Modelagem preditiva e testes de hipótese, automação de processos com IA/OCR/web scraping, dashboards de BI no PBIRS, sistemas web e APIs REST — em paralelo com o freelancer em desenvolvimento web e automação de processos (RadixG Tech).
 
-**Stringhini Varejo LTDA** · QA & Machine Learning · ago/2024 – fev/2025
+**Stringhini Varejo LTDA** · QA & Machine Learning · ago/2024 – ago/2025
 Testes de homologação de sistemas (Involves Eye3) e tratamento/análise de dados com Machine Learning.
 
-**Formação:** Bacharelado em Sistemas de Informação — UNINASSAU, formado em 2026. Cursos: Power BI para Business Intelligence e Data Science, Fundamentos de Engenharia de Dados, Fundamentos de Data Science & IA *(Data Science Academy)*, Bootcamp AWS – Cloud Amazon Web Services (DIO, 73h), Google AI Essentials, Cibersegurança e Machine Learning for Data Science (IBM SkillsBuild), Dados com Python & IA (DIO).
+**Formação:** Bacharelado em Sistemas de Informação — UNINASSAU, formado em 2026. Cursos: Power BI para Business Intelligence e Data Science, Fundamentos de Engenharia de Dados, Fundamentos de Data Science & IA *(Data Science Academy)*, Bootcamp AWS – Cloud Amazon Web Services (DIO, 73h), Google AI Essentials, Cibersegurança e Machine Learning for Data Science (IBM SkillsBuild), Dados com Python & IA (DIO), dbt Fundamentals *(dbt Labs, em andamento)* e a trilha Claude Academy (Claude 101, Claude Code 101/in Action, Claude Platform 101, AI Fluency).
+
+## 📡 contato
+
+<!--
+3 arquivos separados (um por rede), nao 1 SVG so com os 3 -- um link <a>
+DENTRO de um SVG carregado via <picture>/<img> nao fica clicavel (o
+navegador trata o SVG como imagem pura). Por isso cada icone e envolvido
+aqui por fora, num <a href="..."> do proprio README.
+-->
 
 <div align="center">
 
-<img src="banner_footer.png" width="100%"/>
+<a href="https://github.com/Reinaldo-rNeto"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-github-dark.svg" /><img src="assets/contact-github-light.svg" alt="GitHub" /></picture></a>
+<a href="https://www.linkedin.com/in/reinaldo-rodrigues-49b850225"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-linkedin-dark.svg" /><img src="assets/contact-linkedin-light.svg" alt="LinkedIn" /></picture></a>
+<a href="mailto:reinaldo.rneto941@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-email-dark.svg" /><img src="assets/contact-email-light.svg" alt="E-mail" /></picture></a>
+
+</div>
+
+<!--
+Rodape animado no estilo do video de referencia: "$ git push origin main" +
+barra de progresso feita de quadrados que enche e esvazia pra sempre.
+Substitui o antigo banner_footer.png estatico.
+-->
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg" />
+  <img src="assets/footer-light.svg" alt="$ git push origin main — Writing objects: 100% (2,400/2,400), done." width="100%" />
+</picture>
 
 </div>
