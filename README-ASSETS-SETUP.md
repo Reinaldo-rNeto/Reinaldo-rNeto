@@ -1,18 +1,28 @@
-# Setup dos cartoes dinamicos do README (stats/streak/about/stack)
+# Setup dos cartoes dinamicos do README (stats/streak/about/stack/contato/rodape)
 
 Esse README usa um script (`scripts/generate-readme-assets.mjs`) que roda
 sozinho todo dia via GitHub Actions (`.github/workflows/update-readme-assets.yml`)
-e gera 4 cartoes SVG animados — `stats`, `streak`, `about` e `stack` — com os
+e gera os cartoes SVG animados — `stats`, `streak`, `about`, `stack`, os 3
+icones de `contato` (GitHub/LinkedIn/Email) e o `rodape` "$ git push" — com os
 seus dados reais do GitHub (commits, PRs, issues, estrelas, linguagens e o
-calendario de contribuicoes). E o mesmo princípio do README do Neev que serviu
-de referencia: tudo construido em "quadrados", com um loop infinito (builds →
-holds → clears → builds de novo), igual ao video.
+calendario de contribuicoes) onde fizer sentido. E o mesmo princípio do README
+do Neev que serviu de referencia: tudo construido em "quadrados", com um loop
+infinito (builds → holds → clears → builds de novo), igual ao video.
 
-- `about`/`stack` nao dependem da API do GitHub (sao a trajetoria profissional
-  e a stack fixas do Reynas) — se um fato mudar, edite os arrays `ABOUT_LOG`,
-  `STACK_FRONT`/`STACK_BACK` direto no script.
+- `about`/`stack`/`contato`/`rodape` nao dependem da API do GitHub (sao fixos
+  — a trajetoria profissional, a stack, os links e o texto do rodape) — se um
+  fato mudar, edite os arrays `ABOUT_LOG`, `STACK_FRONT`/`STACK_BACK`,
+  `CONTACTS` direto no script.
 - `stack` e um cartao de 2 faces que vira sozinho sem parar: a frente mostra a
-  stack de engenharia de dados (area atuante), o verso mostra o resto.
+  stack de engenharia de dados (area atuante), o verso mostra o resto. Os
+  itens com icone de verdade (`scripts/icons-data.mjs`, do pacote open source
+  simple-icons) mostram o logo da tecnologia; os que nao tem icone disponivel
+  em lugar nenhum (AWS, Power BI, VS Code, dbt, Apache Iceberg, SeaweedFS)
+  continuam com a sigla em texto.
+- `contato` sao 3 arquivos SEPARADOS (um por rede — GitHub/LinkedIn/Email),
+  nao 1 SVG so: um link dentro de um SVG carregado como imagem (`<picture>`)
+  nao fica clicavel, entao cada `<picture>` precisa ficar envolvido por fora
+  num `<a href="...">` no proprio README.md.
 - O banner do topo (`assets/banner-dark.svg`/`banner-light.svg`) tambem e SVG
   animado, mas e gerado por um script Python separado (`make_banner_svg.py`,
   fora desse repositorio) porque usa `rembg`/OpenCV pra recortar o retrato — so
