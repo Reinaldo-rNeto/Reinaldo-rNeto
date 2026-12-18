@@ -44,7 +44,9 @@
 </style>
   <defs>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-           <feMergeNode />
+           <feMerge>
+             <feMergeNode in="SourceGraphic" />
+           </feMerge>
          </filter>
     <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="rgb(255,77,82)" />
