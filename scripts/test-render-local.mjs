@@ -10,7 +10,7 @@
  * ---------------------------------------------------------------------------
  */
 import { writeFile, mkdir } from "node:fs/promises";
-import { renderStatsSVG, renderStreakSVG } from "./generate-readme-assets.mjs";
+import { renderStatsSVG, renderStreakSVG, renderAboutSVG, renderStackSVG } from "./generate-readme-assets.mjs";
 
 // Dados de exemplo (formato igual ao que a query GraphQL real devolve)
 function fakeData() {
@@ -85,6 +85,10 @@ async function main() {
     ["stats-light.svg", renderStatsSVG(data, "light")],
     ["streak-dark.svg", renderStreakSVG(data, "dark")],
     ["streak-light.svg", renderStreakSVG(data, "light")],
+    ["about-dark.svg", renderAboutSVG("dark")],
+    ["about-light.svg", renderAboutSVG("light")],
+    ["stack-dark.svg", renderStackSVG("dark")],
+    ["stack-light.svg", renderStackSVG("light")],
   ];
   for (const [name, svg] of jobs) {
     await writeFile(new URL(name, outDir), svg, "utf-8");

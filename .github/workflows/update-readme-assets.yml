@@ -61,6 +61,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nada mudou nos cartoes hoje -- sem commit."
           else
-            git commit -m "chore(assets): atualiza stats/streak do README [skip ci]"
+            git commit -m "chore(assets): atualiza stats/streak/about/stack do README [skip ci]"
             git push
           fi

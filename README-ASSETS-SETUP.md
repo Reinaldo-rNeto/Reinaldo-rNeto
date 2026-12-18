@@ -1,11 +1,22 @@
-# Setup dos cartoes dinamicos do README (stats/streak)
+# Setup dos cartoes dinamicos do README (stats/streak/about/stack)
 
 Esse README usa um script (`scripts/generate-readme-assets.mjs`) que roda
 sozinho todo dia via GitHub Actions (`.github/workflows/update-readme-assets.yml`)
-e gera os cartoes SVG animados de `stats` e `streak` com os seus dados reais do
-GitHub (commits, PRs, issues, estrelas, linguagens e o calendario de
-contribuicoes). E o mesmo princípio do README do Neev que serviu de referencia:
-tudo construido em "quadrados" e atualizado automaticamente.
+e gera 4 cartoes SVG animados — `stats`, `streak`, `about` e `stack` — com os
+seus dados reais do GitHub (commits, PRs, issues, estrelas, linguagens e o
+calendario de contribuicoes). E o mesmo princípio do README do Neev que serviu
+de referencia: tudo construido em "quadrados", com um loop infinito (builds →
+holds → clears → builds de novo), igual ao video.
+
+- `about`/`stack` nao dependem da API do GitHub (sao a trajetoria profissional
+  e a stack fixas do Reynas) — se um fato mudar, edite os arrays `ABOUT_LOG`,
+  `STACK_FRONT`/`STACK_BACK` direto no script.
+- `stack` e um cartao de 2 faces que vira sozinho sem parar: a frente mostra a
+  stack de engenharia de dados (area atuante), o verso mostra o resto.
+- O banner do topo (`assets/banner-dark.svg`/`banner-light.svg`) tambem e SVG
+  animado, mas e gerado por um script Python separado (`make_banner_svg.py`,
+  fora desse repositorio) porque usa `rembg`/OpenCV pra recortar o retrato — so
+  precisa rodar de novo se a foto mudar algum dia.
 
 Só falta UM passo manual, que só voce consegue fazer (precisa da sua conta):
 criar um token de acesso e cadastrar como "secret" no repositorio. Depois
@@ -42,7 +53,7 @@ disso e so esquecer — a Action cuida do resto sozinha, todo dia.
 3. Clique em **Run workflow** (botao a direita) → **Run workflow** de novo
    pra confirmar.
 4. Espere terminar (uns 10-20 segundos) e veja se apareceu um commit novo
-   "chore(assets): atualiza stats/streak do README" — se apareceu, esta
+   "chore(assets): atualiza stats/streak/about/stack do README" — se apareceu, esta
    funcionando. Dá um refresh na pagina do repositorio pra ver os cartoes
    atualizados no README.
 

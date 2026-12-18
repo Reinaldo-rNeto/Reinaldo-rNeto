@@ -1,6 +1,17 @@
+<!--
+O banner tambem e um SVG animado (igual a todos os outros cartoes abaixo),
+nao mais um PNG estatico -- o retrato e o nome "REYNAS" sao desenhados em
+quadrados que builds/holds/clears/rebuild em loop pra sempre. Gerado pelo
+make_banner_svg.py (fora do pipeline do Node porque usa rembg/OpenCV pra
+recortar o retrato -- so precisa rodar de novo se a foto mudar).
+-->
+
 <div align="center">
 
-<img src="banner.png" width="100%"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
+  <img src="assets/banner-light.svg" alt="Reynas — Engenheiro de Dados @ Xerlock Smart Gov, Recife, Brasil" width="100%" />
+</picture>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=FF2B2E&center=true&vCenter=true&width=600&lines=Bem-vindo+ao+meu+universo+de+c%C3%B3digo;Engenheiro+de+Dados+%40+Xerlock+Smart+Gov;Lakehouse+%2B+IA+%2B+Automa%C3%A7%C3%A3o;Sempre+aprendendo+algo+novo" alt="Typing SVG" />
 
@@ -8,90 +19,30 @@
 
 ## 📜 about `git log --graph`
 
-```
-*   f9a2c1d (HEAD -> main) feat: engenheiro de dados na Xerlock Smart Gov — lakehouse (Trino, Spark, Iceberg, SeaweedFS), BigDataPE/PBIRS
-|
-*   7b31e44 feat: freelancer em desenvolvimento web e automação de processos (RadixG Tech)
-|
-*   c4e908a feat: estágio na ATI-PE (Governo de Pernambuco) — automação, IA/OCR, BI, APIs (1 ano)
-|
-*   3d2a771 feat: homologação de sistemas na Stringhini Varejo LTDA (Involves Eye3)
-|
-*   a19f0c2 docs: cursando Sistemas de Informação, UNINASSAU (2023–2026)
-|
-*   52965e8 init: full stack dev, Recife - PE 🇧🇷
-```
+<!--
+Esse cartão (igual aos de stats/streak/stack abaixo) é um SVG animado gerado
+pelo scripts/generate-readme-assets.mjs — a trajetória profissional desenhada
+como um git log de verdade, com os nós em loop (aparecem, ficam, somem,
+aparecem de novo). Pra corrigir um fato, edite o array ABOUT_LOG no script.
+-->
 
-## ⚡ REINALDO AI CORE
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg" />
+  <img src="assets/about-light.svg" alt="trajetória: Engenheiro de Dados na Xerlock Smart Gov (atual) -> freelancer em dev web e automação (RadixG Tech) -> estagiário de Data Science na ATI-PE -> QA + Machine Learning na Stringhini Varejo -> formado em Sistemas de Informação (UNINASSAU) -> início em Recife" width="100%" />
+</picture>
 
-```
-> REINALDO_SYSTEM v2.0
-> Initializing system...
-[████████████████████████████████████████] 100%
+## 🛠️ stack `ls ~/stack --área-atuante`
 
-✔ Developer detected
-✔ Curiosidade: enabled
-✔ Code engine: activated
-✔ Lakehouse engine: activated
-✔ Projects: loaded (11+)
+<!--
+Cartão de 2 faces que vira sozinho sem parar: a frente mostra a stack da
+minha área (engenharia de dados), o verso mostra o resto que também uso.
+Nada da lista antiga foi removido — só reorganizado em 2 telas.
+-->
 
-STATUS: ONLINE 🔴
-```
-
-## 🛠️ stack `ls ~/stack-dados --principal`
-
-```
-$ stack ls ~/stack-dados --principal
-
-lakehouse      Trino · Spark · Iceberg · SeaweedFS    ████████░░
-orquestracao   dbt (modelagem, testes, docs)          ███████░░░
-cloud          AWS                                    ██████░░░░
-bi             Power BI · PBIRS · DAX · Power Query   █████████░
-camadas        bronze → silver → gold (medalhão)      ████████░░
-
-$ stack ls ~/stack | wc -l
-       29
-```
-
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=aws,python,java,js,ts,html,css,php,react,nodejs,express,flask,mysql,mongodb,docker,git,github,vscode,figma,vite,tailwind,supabase,jupyter" />
-
-</div>
-
-<!-- troque/adicione ícones em https://skillicons.dev — edite a lista depois de "?i=". Trino, dbt, Iceberg e SeaweedFS ainda não têm ícone no skillicons.dev, por isso ficam no bloco de terminal acima. -->
-
-**Linguagens:** Python · Java · JavaScript · TypeScript
-
-**Engenharia de Dados & Lakehouse:** Trino · Apache Spark (PySpark) · dbt · Apache Iceberg · SeaweedFS · arquitetura medalhão (bronze/silver/gold) · pipelines ETL/ELT · qualidade de dados
-
-**Ciência de Dados & Machine Learning:** scikit-learn · Pandas · NumPy · SciPy (testes estatísticos e de hipótese) · Jupyter Notebook · modelagem preditiva (regressão logística, árvore de decisão) · avaliação de modelos (matriz de confusão, ROC AUC, precisão/recall) · análise exploratória de dados (EDA)
-
-**Desenvolvimento Web:** HTML · CSS · Python Web (Flask, FastAPI, Streamlit) · PHP
-
-**Mobile:** React Native (Expo)
-
-**Back-end & APIs:** Node.js · Express.js · FastAPI · Flask · REST APIs
-
-**Banco de Dados:** MySQL · MongoDB
-
-**Business Intelligence:** Power BI Desktop · Power BI Report Server (PBIRS) · Report Builder · DAX · Power Query M
-
-**Dados & Automação:** OpenPyXL · web scraping (Playwright, BeautifulSoup) · OCR (Tesseract) · extração de PDFs (pdfplumber) · geração de relatórios Excel/PDF (Jinja2, xhtml2pdf, ReportLab)
-
-**Inteligência Artificial:** LLMs (Groq / Llama 3) · LangChain · Ollama · LocalAI · IA generativa · chatbots · automação com n8n
-
-**Ferramentas de Desenvolvimento:** Docker · Postman · Git · PyInstaller · Playwright · VS Code
-
-**Integrações & APIs:** ClickUp API · Redmine API · SMTP/IMAP institucional · Google APIs (Safe Browsing, Fact Check) · Sightengine
-
-**Qualidade de Software (QA):** testes, homologação, Involves Eye3
-
-**Segurança da Informação:** boas práticas OWASP · verificação de fake news e deepfakes · análise de documentos legais
-
-**Produtividade & Gestão do Conhecimento:** Obsidian (Zettelkasten/PARA) · ClickUp · Redmine
-
-**Também uso nos meus projetos pessoais:** MediaPipe (hand tracking) · TouchDesigner · OSC (python-osc) · OpenCV · CustomTkinter · PowerShell · Chrome Extensions (Manifest V3) · Vite · Supabase · Chart.js · Tailwind CSS
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg" />
+  <img src="assets/stack-light.svg" alt="engenharia de dados: Python, SQL, PostgreSQL, dbt, DuckDB, Spark, Trino, Iceberg, SeaweedFS, AWS, Power BI, Docker, Git, Jupyter — e, no verso do cartão: JavaScript, TypeScript, Java, React, Node.js, Express, Flask, FastAPI, PHP, MySQL, MongoDB, Figma, Vite, Tailwind, Supabase, GitHub, VS Code, LangChain, n8n, Obsidian, Chart.js" width="100%" />
+</picture>
 
 ## 📊 stats & 🔥 streak
 
@@ -193,37 +144,18 @@ PWA hub mobile-first para aplicações web do Governo de Pernambuco (sem reposit
 | ⚖️ Detetive | API que analisa termos de serviço em busca de cláusulas abusivas ou suspeitas | Python, FastAPI |
 | 🛡️ Scanner | App + API de verificação de desinformação — links suspeitos, fake news e deepfakes | React Native (Expo), Node.js, Express |
 
-## 💼 Experiência
+## 💼 Experiência & 🎓 Formação
 
 **Xerlock Smart Gov** · Engenheiro de Dados · nov/2026 – atualmente
-Desenvolvimento de pipelines e rotinas de engenharia de dados (extração, tratamento, carga e qualidade de dados) nas plataformas da Xerlock — lakehouse com Trino, Spark, Iceberg e SeaweedFS, modelagem com dbt.
+Pipelines e rotinas de engenharia de dados (extração, tratamento, carga e qualidade) nas plataformas de Governo de Pernambuco operadas pela Xerlock — BigDataPE e Power BI Report Server (PBIRS) — com lakehouse em Trino, Spark, Iceberg e SeaweedFS, modelagem com dbt.
 
-**ATI-PE — Agência Estadual de Tecnologia da Informação** · Estagiário · out/2025 – out/2026
-Automação de processos (disparo de e-mails, migração ClickUp ↔ Redmine, relatórios agendados), extração e coleta de dados com IA/OCR/web scraping, dashboards de BI no Power BI Report Server, sistemas web e APIs REST (incluindo app mobile de detecção de fake news/deepfakes), e segurança da informação com foco em boas práticas OWASP.
+**ATI-PE — Agência Estadual de Tecnologia da Informação** · Estagiário de Data Science · out/2025 – out/2026
+Modelagem preditiva e testes de hipótese, automação de processos com IA/OCR/web scraping, dashboards de BI no PBIRS, sistemas web e APIs REST — em paralelo com o freelancer em desenvolvimento web e automação de processos (RadixG Tech).
 
-**Stringhini Varejo LTDA** · Homologador · ago/2024 – fev/2025
-Testes de homologação de sistemas com a ferramenta Involves Eye3, verificando conformidade de funcionalidades, desempenho e usabilidade.
+**Stringhini Varejo LTDA** · QA & Machine Learning · ago/2024 – fev/2025
+Testes de homologação de sistemas (Involves Eye3) e tratamento/análise de dados com Machine Learning.
 
-## 🎓 Formação
-
-**Sistemas de Informação** — UNINASSAU (2023–2026)
-
-**Cursos:** Microsoft Power BI Para Business Intelligence e Data Science · Fundamentos de Engenharia de Dados · Fundamentos de Data Science & Inteligência Artificial *(todos — Data Science Academy)* · Bootcamp AWS – Cloud Amazon Web Services (DIO, powered by AWS, 73h) · Google AI Essentials · Certificado de Cibersegurança – IBM SkillsBuild · Machine Learning for Data Science – IBM SkillsBuild · Dados com Python & IA – DIO
-
-## 🎯 Current Mission
-
-```
-> CURRENT_MISSION.log
-
-[✔] Full-stack development (React, Node.js, Flask, FastAPI)
-[✔] Business Intelligence (Power BI, PBIRS, DAX, Power Query)
-[~] Engenharia de dados / Lakehouse (Trino, Spark, Iceberg, SeaweedFS, dbt)
-[~] Machine Learning aplicado (scikit-learn, modelagem preditiva, testes estatísticos)
-[~] Inteligência Artificial aplicada (LLMs, LangChain, automação com n8n)
-[~] Segurança da informação (OWASP, verificação de desinformação)
-
-STATUS: Never stop learning 🚀
-```
+**Formação:** Bacharelado em Sistemas de Informação — UNINASSAU, formado em 2026. Cursos: Power BI para Business Intelligence e Data Science, Fundamentos de Engenharia de Dados, Fundamentos de Data Science & IA *(Data Science Academy)*, Bootcamp AWS – Cloud Amazon Web Services (DIO, 73h), Google AI Essentials, Cibersegurança e Machine Learning for Data Science (IBM SkillsBuild), Dados com Python & IA (DIO).
 
 <div align="center">
 

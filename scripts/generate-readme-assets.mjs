@@ -201,31 +201,103 @@ function esc(s) {
     .replaceAll(">", "&gt;");
 }
 
-/** Um quadrado individual, com animacao de "aparecer" atrasada por indice */
-function square(x, y, size, color, delayMs, animClass = "pop") {
+/**
+ * Um quadrado individual. Por padrao usa a classe "cell": uma animacao que
+ * fica em loop PRA SEMPRE (infinite) -- o quadrado nasce (pop), fica visivel
+ * um tempo (hold), some (clear) e nasce de novo (rebuild). E exatamente a
+ * descricao que o proprio autor do video de referencia da pro efeito:
+ * "every section is a card that builds itself, holds, clears and builds
+ * again". Por isso NADA aqui e "anima uma vez e para": td fica animado o
+ * tempo todo, sem precisar o viewer interagir com nada.
+ */
+function square(x, y, size, color, delayMs, animClass = "cell") {
   return block(x, y, size, size, color, delayMs, animClass);
 }
 
 /** Um bloco retangular generico (usado nas barras, que nao sao quadradas) */
-function block(x, y, w, h, color, delayMs, animClass = "pop") {
+function block(x, y, w, h, color, delayMs, animClass = "cell") {
   const cls = animClass === "none" ? "" : ` class="${animClass}"`;
   const style = animClass === "none" ? "" : ` style="animation-delay:${delayMs}ms"`;
   return `<rect${cls} x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${color}"${style} />`;
 }
 
 const KEYFRAMES = `
-  @keyframes pop {
-    0%   { opacity: 0; transform: scale(0.3); }
-    60%  { opacity: 1; transform: scale(1.08); }
-    100% { opacity: 1; transform: scale(1); }
+  @keyframes cellcycle {
+    0%   { opacity: 0; transform: scale(0.25); }
+    10%  { opacity: 1; transform: scale(1.08); }
+    16%  { opacity: 1; transform: scale(1); }
+    74%  { opacity: 1; transform: scale(1); }
+    88%  { opacity: 0; transform: scale(0.25); }
+    100% { opacity: 0; transform: scale(0.25); }
   }
-  @keyframes grow {
-    0%   { transform: scaleY(0); }
-    100% { transform: scaleY(1); }
+  @keyframes barcycle {
+    0%   { opacity: 0; transform: scaleY(0); }
+    10%  { opacity: 1; transform: scaleY(1.05); }
+    16%  { opacity: 1; transform: scaleY(1); }
+    74%  { opacity: 1; transform: scaleY(1); }
+    88%  { opacity: 0; transform: scaleY(0); }
+    100% { opacity: 0; transform: scaleY(0); }
   }
-  .pop { transform-box: fill-box; transform-origin: center; animation: pop 0.4s ease-out both; }
-  .bar { transform-box: fill-box; transform-origin: bottom; animation: grow 0.6s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes ring {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 1; }
+  }
+  @keyframes flip {
+    0%   { opacity: 1; transform: scaleX(1); }
+    44%  { opacity: 1; transform: scaleX(1); }
+    50%  { opacity: 0; transform: scaleX(0.02); }
+    94%  { opacity: 0; transform: scaleX(0.02); }
+    100% { opacity: 1; transform: scaleX(1); }
+  }
+  /* "cell": loop de 4s, builds -> holds -> clears -> builds de novo, pra sempre */
+  .cell { transform-box: fill-box; transform-origin: center; animation: cellcycle 4s ease-in-out infinite both; }
+  /* "barcell": igual, mas cresce de baixo pra cima (pros blocos das barras) */
+  .barcell { transform-box: fill-box; transform-origin: bottom; animation: barcycle 4s ease-in-out infinite both; }
+  .today-ring { animation: ring 1.6s ease-in-out infinite; }
+  /* "flipFace"/"flipFace back": o cartao de stack vira entre 2 lados pra sempre
+     (12s de ciclo total, back comeca com 6s de atraso = exatamente na metade
+     do ciclo do front, entao sempre um dos dois esta visivel, nunca os 2) */
+  .flipFace { transform-box: fill-box; transform-origin: center; animation: flip 12s ease-in-out infinite; }
+  /* atraso NEGATIVO (nao positivo): isso faz o navegador tratar a animacao do
+     verso como se ja estivesse rodando ha 6s desde o início -- ou seja, ela
+     comeca IMEDIATAMENTE na metade oposta do ciclo, sem um periodo de espera
+     em que o CSS (sem fill-mode) mostraria os 2 lados sobrepostos */
+  .flipFace.back { animation-delay: -6s; }
 `;
+
+/**
+ * Defs reaproveitaveis: o "glow" vermelho (o halo que sangra pra fora de cada
+ * quadrado, igual ao brilho de LED do video de referencia) e o gradiente
+ * glossy usado nas barras (mais claro em cima, mais escuro embaixo).
+ * No tema claro o glow fica desligado -- um brilho vermelho forte em cima de
+ * fundo branco so fica sujo, e o video também mostra a versão clara "limpa".
+ */
+function sharedDefs(t, themeName) {
+  const glowFilter =
+    themeName === "dark"
+      ? `<filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+           <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blurTight" />
+           <feColorMatrix in="blurTight" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.8 0" result="blurTightA" />
+           <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blurWide" />
+           <feColorMatrix in="blurWide" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.85 0" result="blurWideA" />
+           <feMerge>
+             <feMergeNode in="blurWideA" />
+             <feMergeNode in="blurTightA" />
+             <feMergeNode in="SourceGraphic" />
+           </feMerge>
+         </filter>`
+      : `<filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+           <feMergeNode />
+         </filter>`; // tema claro: filtro "no-op" (sem halo), mantem o id valido
+
+  return `<defs>
+    ${glowFilter}
+    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${shadeColor(t.fg, 55)}" />
+      <stop offset="1" stop-color="${t.fg}" />
+    </linearGradient>
+  </defs>`;
+}
 
 // -----------------------------------------------------------------------
 // 4) Card "stats": barras feitas de blocos empilhados + mosaico de linguagens
@@ -260,10 +332,11 @@ function renderStatsSVG(data, themeName) {
     let blocksSvg = "";
     for (let b = 0; b < blocks; b++) {
       const by = y0 - (b + 1) * (blockH + blockGap);
-      const shade = b % 2 === 0 ? t.fg : shadeColor(t.fg, -18);
-      blocksSvg += block(x, by, barW, blockH, shade, 0, "none");
+      // delay cresce de baixo pra cima (o bloco da base "nasce" primeiro),
+      // e cada barra inteira tambem comeca um pouco depois da anterior
+      blocksSvg += block(x, by, barW, blockH, "url(#barGrad)", i * 120 + b * 35, "barcell");
     }
-    barsSvg += `<g class="bar" style="animation-delay:${i * 90}ms">${blocksSvg}</g>`;
+    barsSvg += `<g filter="url(#glow)">${blocksSvg}</g>`;
     barsSvg += `<text x="${x + barW / 2}" y="${y0 + 20}" text-anchor="middle" fill="${t.textDim}" font-size="13" font-family="monospace">${m.label}</text>`;
     barsSvg += `<text x="${x + barW / 2}" y="${y0 - blocks * (blockH + blockGap) - 10}" text-anchor="middle" fill="${t.text}" font-size="15" font-family="monospace" font-weight="bold">${formatNumber(m.value)}</text>`;
     x += barW + barGap;
@@ -299,11 +372,12 @@ function renderStatsSVG(data, themeName) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
   <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
   <text x="24" y="32" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">stats</text>
   ${barsSvg}
   <text x="${gx0}" y="32" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">languages</text>
-  ${cellsSvg}
+  <g filter="url(#glow)">${cellsSvg}</g>
   ${legendSvg}
 </svg>`;
 }
@@ -332,6 +406,7 @@ function renderStreakSVG(data, themeName) {
 
   let cellsSvg = "";
   let monthLabels = "";
+  let todayRingSvg = "";
   let lastMonth = -1;
   weeks.forEach((week, wi) => {
     const firstDay = week.contributionDays[0];
@@ -348,6 +423,13 @@ function renderStreakSVG(data, themeName) {
       const intensity = day.contributionCount / maxCount;
       const color = day.contributionCount === 0 ? t.grid : shadeRed(intensity, themeName);
       cellsSvg += square(x, y, cell, color, (wi * 7 + di) * 2.5);
+      // Marca o dia de HOJE com um contorno vazado (igual ao quadrado "oco"
+      // que aparece no calendario do video de referencia)
+      const isLastWeek = wi === weeks.length - 1;
+      const isLastDayOfData = di === week.contributionDays.length - 1 && isLastWeek;
+      if (isLastDayOfData) {
+        todayRingSvg = `<rect class="today-ring" x="${x - 1}" y="${y - 1}" width="${cell + 2}" height="${cell + 2}" rx="2" fill="none" stroke="${t.fg}" stroke-width="1.5" />`;
+      }
     });
   });
 
@@ -374,11 +456,12 @@ function renderStreakSVG(data, themeName) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
   <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
   <text x="24" y="26" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">streak</text>
   ${monthLabels}
   ${weekdayLabels}
-  ${cellsSvg}
+  <g filter="url(#glow)">${cellsSvg}${todayRingSvg}</g>
   ${sideSvg}
 </svg>`;
 }
@@ -408,6 +491,176 @@ function formatNumber(n) {
 }
 
 // -----------------------------------------------------------------------
+// 5b) Card "about": a trajetoria profissional, desenhada como um
+//     `git log --graph` real (nos circulos vermelhos ligados por uma linha,
+//     igual ao video de referencia), em vez de um bloco de texto estatico.
+//     Nao depende da API do GitHub -- e sempre a mesma trajetoria, so muda
+//     quando o proprio Reynas atualizar os fatos aqui.
+// -----------------------------------------------------------------------
+
+const ABOUT_LOG = [
+  {
+    hash: "f9a2c1d",
+    head: true,
+    msg: "feat: engenheiro de dados na Xerlock Smart Gov — lakehouse (Trino, Spark, Iceberg, SeaweedFS) + BigDataPE/PBIRS (Governo de PE)",
+    when: "hoje",
+  },
+  {
+    hash: "7b31e44",
+    head: false,
+    msg: "feat: freelancer em desenvolvimento web e automação de processos (RadixG Tech)",
+    when: "este ano",
+  },
+  {
+    hash: "c4e908a",
+    head: false,
+    msg: "feat: estagiário de Data Science na ATI-PE (Governo de Pernambuco)",
+    when: "2025–2026",
+  },
+  {
+    hash: "3d2a771",
+    head: false,
+    msg: "feat: QA + Machine Learning na Stringhini Varejo LTDA (Involves Eye3)",
+    when: "2024–2025",
+  },
+  {
+    hash: "a19f0c2",
+    head: false,
+    msg: "docs: formado em Sistemas de Informação — UNINASSAU",
+    when: "2026",
+  },
+  {
+    hash: "52965e8",
+    head: false,
+    msg: "init: full stack dev, Recife - PE 🇧🇷",
+    when: "2022",
+  },
+];
+
+function renderAboutSVG(themeName) {
+  const t = THEMES[themeName];
+  const W = 900;
+  const nodeX = 54;
+  const rowGap = 60;
+  const startY = 86;
+  const H = startY + (ABOUT_LOG.length - 1) * rowGap + 60;
+
+  let graphSvg = "";
+  ABOUT_LOG.forEach((n, i) => {
+    const cy = startY + i * rowGap;
+    const delay = i * 260;
+    if (i < ABOUT_LOG.length - 1) {
+      graphSvg += `<line class="cell" style="animation-delay:${delay + 80}ms" x1="${nodeX}" y1="${cy + 8}" x2="${nodeX}" y2="${cy + rowGap - 8}" stroke="${t.fg}" stroke-width="2" />`;
+    }
+    graphSvg += `<circle class="cell" style="animation-delay:${delay}ms" cx="${nodeX}" cy="${cy}" r="7" fill="${t.fg}" />`;
+    const headTag = n.head ? `<tspan fill="${t.fg}" font-weight="bold">(HEAD -&gt; main)</tspan> ` : "";
+    graphSvg += `<text x="${nodeX + 24}" y="${cy + 5}" font-family="monospace" font-size="13"><tspan fill="${t.textDim}">${esc(n.hash)}</tspan> ${headTag}<tspan fill="${t.text}">${esc(n.msg)}</tspan></text>`;
+    graphSvg += `<text x="${W - 30}" y="${cy + 5}" text-anchor="end" fill="${t.textDim}" font-size="11" font-family="monospace">${esc(n.when)}</text>`;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
+  <text x="24" y="30" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">about</text>
+  <text x="90" y="30" fill="${t.textDim}" font-size="13" font-family="monospace">git log --graph</text>
+  <g filter="url(#glow)">${graphSvg}</g>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
+// 5c) Card "stack": um cartao que VIRA pra sempre entre 2 lados (CSS puro,
+//     funciona dentro do <img> do README do GitHub) -- a pedido do Reynas:
+//     "a primeira vista mostra a stack de data engineer (area atuante), e
+//     quando vira, mostra o resto que ele sabe". Nenhum item foi removido
+//     da lista antiga: tudo que estava no README continua, so organizado em
+//     2 faces em vez de uma lista de texto gigante.
+// -----------------------------------------------------------------------
+
+const STACK_FRONT = [
+  { abbr: "PY", name: "Python" },
+  { abbr: "SQL", name: "SQL" },
+  { abbr: "PG", name: "PostgreSQL" },
+  { abbr: "DBT", name: "dbt" },
+  { abbr: "DUCK", name: "DuckDB" },
+  { abbr: "SPK", name: "Spark" },
+  { abbr: "TRI", name: "Trino" },
+  { abbr: "ICE", name: "Iceberg" },
+  { abbr: "SWFS", name: "SeaweedFS" },
+  { abbr: "AWS", name: "AWS" },
+  { abbr: "PBI", name: "Power BI" },
+  { abbr: "DOCK", name: "Docker" },
+  { abbr: "GIT", name: "Git" },
+  { abbr: "JUP", name: "Jupyter" },
+];
+
+const STACK_BACK = [
+  { abbr: "JS", name: "JavaScript" },
+  { abbr: "TS", name: "TypeScript" },
+  { abbr: "JAVA", name: "Java" },
+  { abbr: "RCT", name: "React" },
+  { abbr: "NODE", name: "Node.js" },
+  { abbr: "EXP", name: "Express" },
+  { abbr: "FLSK", name: "Flask" },
+  { abbr: "FAPI", name: "FastAPI" },
+  { abbr: "PHP", name: "PHP" },
+  { abbr: "MYSQ", name: "MySQL" },
+  { abbr: "MONG", name: "MongoDB" },
+  { abbr: "FIG", name: "Figma" },
+  { abbr: "VITE", name: "Vite" },
+  { abbr: "TAIL", name: "Tailwind" },
+  { abbr: "SUPA", name: "Supabase" },
+  { abbr: "GH", name: "GitHub" },
+  { abbr: "VSC", name: "VS Code" },
+  { abbr: "LC", name: "LangChain" },
+  { abbr: "N8N", name: "n8n" },
+  { abbr: "OBS", name: "Obsidian" },
+  { abbr: "CHT", name: "Chart.js" },
+];
+
+function renderStackSVG(themeName) {
+  const t = THEMES[themeName];
+  const W = 900;
+  const H = 380;
+  const cols = 7;
+  const tileSlot = 112;
+  const rowSlot = 74;
+  const originX = 54;
+  const originY = 96;
+
+  function buildFace(items) {
+    let svg = "";
+    items.forEach((item, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const slotX = originX + col * tileSlot + 56;
+      const slotY = originY + row * rowSlot;
+      const delay = i * 55;
+      svg += `<rect class="cell" style="animation-delay:${delay}ms" x="${slotX - 23}" y="${slotY}" width="46" height="46" rx="6" fill="${t.fg}" />`;
+      svg += `<text class="cell" style="animation-delay:${delay}ms" x="${slotX}" y="${slotY + 29}" text-anchor="middle" fill="${t.bg}" font-size="10" font-family="monospace" font-weight="bold">${esc(item.abbr)}</text>`;
+      svg += `<text x="${slotX}" y="${slotY + 62}" text-anchor="middle" fill="${t.textDim}" font-size="10" font-family="monospace">${esc(item.name)}</text>`;
+    });
+    return svg;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
+  <text x="24" y="30" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">stack</text>
+  <text x="90" y="30" fill="${t.textDim}" font-size="13" font-family="monospace">ls ~/stack --área-atuante</text>
+  <g class="flipFace" filter="url(#glow)">
+    <text x="24" y="64" fill="${t.fg}" font-size="13" font-family="monospace" font-weight="bold">engenharia de dados (área atuante)</text>
+    ${buildFace(STACK_FRONT)}
+  </g>
+  <g class="flipFace back" filter="url(#glow)">
+    <text x="24" y="64" fill="${t.fg}" font-size="13" font-family="monospace" font-weight="bold">+ outros conhecimentos</text>
+    ${buildFace(STACK_BACK)}
+  </g>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
 // 6) main(): busca os dados reais e escreve os 4 arquivos SVG em assets/
 // -----------------------------------------------------------------------
 
@@ -431,6 +684,14 @@ async function main() {
     ["stats-light.svg", renderStatsSVG(data, "light")],
     ["streak-dark.svg", renderStreakSVG(data, "dark")],
     ["streak-light.svg", renderStreakSVG(data, "light")],
+    // about/stack nao dependem dos dados do GitHub (sao a trajetoria e a
+    // stack fixas do Reynas), mas sao gerados aqui tambem pra tudo no README
+    // vir do mesmo pipeline/sistema -- se nada mudou, o Actions nao commita
+    // nada novo (ver o "git diff --cached --quiet" no workflow).
+    ["about-dark.svg", renderAboutSVG("dark")],
+    ["about-light.svg", renderAboutSVG("light")],
+    ["stack-dark.svg", renderStackSVG("dark")],
+    ["stack-light.svg", renderStackSVG("light")],
   ];
 
   for (const [name, svg] of jobs) {
@@ -456,6 +717,8 @@ export {
   computeLanguages,
   renderStatsSVG,
   renderStreakSVG,
+  renderAboutSVG,
+  renderStackSVG,
   THEMES,
   esc,
   square,
