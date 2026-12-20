@@ -76,7 +76,14 @@ const QUERY = /* GraphQL */ `
       ) {
         totalCount
         nodes {
+          name
+          description
+          url
           stargazerCount
+          primaryLanguage {
+            name
+            color
+          }
           languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
             edges {
               size
@@ -87,6 +94,15 @@ const QUERY = /* GraphQL */ `
             }
           }
         }
+      }
+    }
+    finlu: repository(owner: "TacitoF", name: "Finlu") {
+      name
+      description
+      url
+      primaryLanguage {
+        name
+        color
       }
     }
   }
@@ -109,12 +125,26 @@ async function fetchGithubStats(login) {
   }
 
   const json = await res.json();
-  if (json.errors) {
+  // O campo "finlu" é de OUTRO dono (TacitoF) -- se um dia esse repo mudar de
+  // nome, ficar privado ou for deletado, o GraphQL devolve esse campo como
+  // null E um erro só pra ele (path[0] === "finlu"), sem travar o resto. Por
+  // isso só travamos o script inteiro (stats/streak/about/etc pararem de
+  // atualizar) se faltar o "user" de verdade -- um erro isolado do "finlu" é
+  // ignorado aqui, e computeFeaturedProjects() já sabe cair pra "sample data"
+  // quando esse repo não aparece.
+  const fatalErrors = (json.errors || []).filter((e) => e.path?.[0] !== "finlu");
+  if (fatalErrors.length) {
     throw new Error(
-      "GitHub GraphQL retornou erros: " + JSON.stringify(json.errors, null, 2)
+      "GitHub GraphQL retornou erros: " + JSON.stringify(fatalErrors, null, 2)
     );
   }
-  return json.data.user;
+  if (!json.data?.user) {
+    throw new Error("GitHub GraphQL não devolveu dados do usuário.");
+  }
+  // Junta o "user" (eu) com o "finlu" (repo do TacitoF, fora do meu
+  // ownerAffiliations: OWNER) num objeto só, pra quem usa o retorno nem
+  // precisar saber que vieram de 2 seleções GraphQL diferentes.
+  return { ...json.data.user, finlu: json.data.finlu };
 }
 
 // -----------------------------------------------------------------------
@@ -153,7 +183,7 @@ function computeStreaks(weeks) {
   return { current, longest };
 }
 
-function computeLanguages(repoNodes) {
+function computeLanguages(repoNodes, limit = 5) {
   const totals = new Map(); // nome -> { size, color }
   for (const repo of repoNodes) {
     for (const edge of repo.languages.edges) {
@@ -167,7 +197,7 @@ function computeLanguages(repoNodes) {
   const sorted = [...totals.entries()]
     .map(([name, v]) => ({ name, pct: (v.size / total) * 100, color: v.color }))
     .sort((a, b) => b.pct - a.pct)
-    .slice(0, 5);
+    .slice(0, limit);
   return sorted;
 }
 
@@ -319,12 +349,14 @@ function sharedDefs(t, themeName) {
 }
 
 // -----------------------------------------------------------------------
-// 4) Card "stats": barras feitas de blocos empilhados + mosaico de linguagens
+// 4) Card "stats": barras feitas de blocos empilhados
 // -----------------------------------------------------------------------
 
 function renderStatsSVG(data, themeName) {
   const t = THEMES[themeName];
-  const W = 900;
+  // 630x360: largura "meio cartão" do prompt original (pareado lado a lado
+  // com o card "languages" logo abaixo, os dois na mesma altura).
+  const W = 630;
   const H = 360;
 
   const metrics = [
@@ -361,41 +393,78 @@ function renderStatsSVG(data, themeName) {
     x += barW + barGap;
   });
 
-  // --- mosaico de linguagens (grade de quadrados coloridos por %) ---
-  const langs = computeLanguages(data.repositories.nodes);
-  const totalCells = 60; // 10 x 6
-  const cols = 10;
-  const cellSize = 16;
-  const cellGap = 3;
-  let cellsSvg = "";
-  let cellIndex = 0;
-  const langCellCounts = langs.map((l) => Math.max(1, Math.round((l.pct / 100) * totalCells)));
-  const gx0 = 560;
-  const gy0 = 80;
-  langs.forEach((lang, li) => {
-    for (let c = 0; c < langCellCounts[li] && cellIndex < totalCells; c++, cellIndex++) {
-      const col = cellIndex % cols;
-      const row = Math.floor(cellIndex / cols);
-      const cx = gx0 + col * (cellSize + cellGap);
-      const cy = gy0 + row * (cellSize + cellGap);
-      cellsSvg += square(cx, cy, cellSize, lang.color || t.fg, cellIndex * 18);
-    }
-  });
-  let legendSvg = "";
-  langs.forEach((lang, li) => {
-    const ly = gy0 + 6 * (cellSize + cellGap) + 20 + li * 20;
-    legendSvg += `<rect x="${gx0}" y="${ly - 11}" width="12" height="12" rx="2" fill="${lang.color || t.fg}" />`;
-    legendSvg += `<text x="${gx0 + 20}" y="${ly}" fill="${t.text}" font-size="12" font-family="monospace">${esc(lang.name)}</text>`;
-    legendSvg += `<text x="${gx0 + 170}" y="${ly}" fill="${t.textDim}" font-size="12" font-family="monospace">${lang.pct.toFixed(1)}%</text>`;
-  });
-
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <style>${KEYFRAMES}</style>
   ${sharedDefs(t, themeName)}
   <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
   <text x="24" y="32" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">stats</text>
   ${barsSvg}
-  <text x="${gx0}" y="32" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">languages</text>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
+// 4b) Card "languages": grade 10x10 (100 quadrados, cada um = 1% do seu
+//     código), exatamente como o prompt original do Neev descreve — antes
+//     isso vivia espremido dentro do card "stats" (só 60 quadrados, só
+//     top-5 linguagens); agora é o próprio card #5 da lista, com até 8
+//     linguagens pra usar a grade toda sem ficar ilegível.
+// -----------------------------------------------------------------------
+
+function renderLanguagesSVG(data, themeName) {
+  const t = THEMES[themeName];
+  // Mesma largura/altura do card "stats" (630x360) -- os dois ficam lado a
+  // lado no README, pareados exatamente como o prompt original descreve
+  // ("stats/languages/projects pairs = 49%").
+  const W = 630;
+  const H = 360;
+  const cols = 10;
+  const cellSize = 20;
+  const cellGap = 4;
+  const gx0 = 40;
+  const gy0 = 60;
+
+  const langs = computeLanguages(data.repositories.nodes, 8);
+
+  // Distribui exatamente 100 quadrados entre as linguagens (método do maior
+  // resto: arredonda pra baixo primeiro, depois distribui o que sobrou pelas
+  // linguagens com a maior parte fracionária perdida -- assim a soma bate
+  // 100 certinho, nunca 97 ou 103 por causa de arredondamento).
+  const raw = langs.map((l) => (l.pct / 100) * 100);
+  const floors = raw.map(Math.floor);
+  let used = floors.reduce((a, b) => a + b, 0);
+  const remainders = raw.map((v, i) => ({ i, frac: v - floors[i] })).sort((a, b) => b.frac - a.frac);
+  const counts = [...floors];
+  for (let r = 0; r < remainders.length && used < 100; r++, used++) {
+    counts[remainders[r].i] += 1;
+  }
+
+  let cellsSvg = "";
+  let cellIndex = 0;
+  langs.forEach((lang, li) => {
+    for (let c = 0; c < counts[li] && cellIndex < 100; c++, cellIndex++) {
+      const col = cellIndex % cols;
+      const row = Math.floor(cellIndex / cols);
+      const cx = gx0 + col * (cellSize + cellGap);
+      const cy = gy0 + row * (cellSize + cellGap);
+      cellsSvg += square(cx, cy, cellSize, lang.color || t.fg, cellIndex * 14);
+    }
+  });
+
+  const legendX = gx0 + cols * (cellSize + cellGap) + 30;
+  let legendSvg = "";
+  langs.forEach((lang, li) => {
+    const ly = gy0 + 14 + li * 22;
+    legendSvg += `<rect x="${legendX}" y="${ly - 11}" width="12" height="12" rx="2" fill="${lang.color || t.fg}" />`;
+    legendSvg += `<text x="${legendX + 20}" y="${ly}" fill="${t.text}" font-size="12" font-family="monospace">${esc(lang.name)}</text>`;
+    legendSvg += `<text x="${legendX + 170}" y="${ly}" fill="${t.textDim}" font-size="12" font-family="monospace">${lang.pct.toFixed(1)}%</text>`;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
+  <text x="24" y="32" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">languages</text>
+  <text x="120" y="32" fill="${t.textDim}" font-size="13" font-family="monospace">cada quadrado = 1% do código</text>
   <g filter="url(#glow)">${cellsSvg}</g>
   ${legendSvg}
 </svg>`;
@@ -507,6 +576,15 @@ function shadeColor(hex, percent) {
 
 function formatNumber(n) {
   return n.toLocaleString("en-US");
+}
+
+/** Transforma um nome de repo (ex.: "Churn_Preditivo_ATI") num nome de
+ * arquivo seguro e legível (ex.: "churn-preditivo-ati"). */
+function slugify(name) {
+  return String(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 // -----------------------------------------------------------------------
@@ -706,6 +784,135 @@ function renderStackSVG(themeName) {
 }
 
 // -----------------------------------------------------------------------
+// 5c-bis) Cartões "projects": 1 arquivo por repositório (igual aos cartões
+//     de contato logo abaixo) -- precisa ser assim porque cada card é um
+//     link clicável pro repo, e um <a> por dentro de um SVG carregado via
+//     <picture>/<img> não fica clicável; então cada projeto vira seu
+//     próprio par light/dark, envolvido por fora no README.md.
+//     Os 4 primeiros são meus (owner = eu mesmo, dá pra buscar via
+//     repositories() no query principal); o Finlu é do TacitoF (projeto
+//     que eu co-desenvolvo), por isso tem uma busca GraphQL separada
+//     (campo "finlu" no topo da query) -- mesma lógica, dono diferente.
+//     Tags são só descritivas (não são números/métricas), então escrever
+//     elas direto aqui não contraria a regra do prompt original de "nunca
+//     inventar números" -- os números de verdade (linguagem, nome, link,
+//     descrição) sempre vêm da API.
+// -----------------------------------------------------------------------
+
+// "fallbackDescription" só entra quando o repo existe mas NÃO tem descrição
+// cadastrada no GitHub (confirmado olhando os 5 repos de verdade: Jarvis,
+// Reinaldo-rNeto e Finlu estão sem "About" preenchido) -- o texto usado é
+// sempre uma frase que o próprio Reynas já tinha escrito nesse README antes
+// dessa mudança, nunca um dado inventado.
+const FEATURED_PROJECTS = [
+  { repo: "Churn_Preditivo_ATI", tags: ["scikit-learn", "pandas", "joblib"] },
+  { repo: "Hipotese_Churn", tags: ["SciPy", "pandas", "matplotlib"] },
+  {
+    repo: "Jarvis",
+    tags: ["MediaPipe", "TouchDesigner", "OSC"],
+    fallbackDescription:
+      "Assistente pessoal de IA com interface de holograma controlada por gestos de mão, via webcam e hand tracking em tempo real.",
+  },
+  {
+    repo: "Reinaldo-rNeto",
+    tags: ["SVG", "GitHub Actions", "GraphQL"],
+    fallbackDescription:
+      "Este próprio README. Todo cartão é um SVG animado que se constrói sozinho em quadrados, atualizado todo dia pelo GitHub Actions.",
+  },
+  {
+    repo: "Finlu",
+    owner: "TacitoF",
+    tags: ["JavaScript", "Chart.js", "Supabase"],
+    fallbackDescription:
+      "PWA de finanças pessoais (orçamentos, metas, importação CSV, sync na nuvem) — codesenvolvido com @TacitoF.",
+  },
+];
+
+/**
+ * Casa cada entrada de FEATURED_PROJECTS com os dados reais vindos da API
+ * (por nome do repo). Se um repo não aparecer nos dados (API fora do ar,
+ * nome mudou, etc.), devolve um objeto com sample:true -- nesse caso o
+ * card desenha um aviso pequeno "dados de exemplo", igual o prompt original
+ * manda fazer ("never invent numbers... use sample data and label it").
+ */
+function computeFeaturedProjects(data) {
+  const byName = new Map();
+  for (const r of data.repositories.nodes) byName.set(r.name, r);
+  if (data.finlu) byName.set(data.finlu.name, data.finlu);
+
+  return FEATURED_PROJECTS.map((p) => {
+    const found = byName.get(p.repo);
+    if (found) {
+      return {
+        name: found.name,
+        description: found.description || p.fallbackDescription || "",
+        url: found.url || `https://github.com/${p.owner || "Reinaldo-rNeto"}/${p.repo}`,
+        language: found.primaryLanguage || null,
+        tags: p.tags,
+        sample: false,
+      };
+    }
+    return {
+      name: p.repo,
+      description: "",
+      url: `https://github.com/${p.owner || "Reinaldo-rNeto"}/${p.repo}`,
+      language: null,
+      tags: p.tags,
+      sample: true,
+    };
+  });
+}
+
+function renderProjectCardSVG(project, themeName) {
+  const t = THEMES[themeName];
+  const W = 620;
+  const H = 200;
+  const pad = 24;
+
+  const dotColor = project.language?.color || t.fg;
+  const langName = project.language?.name || "—";
+
+  // Descrição cortada em 1 linha só (o card é curto, igual o prompt pede
+  // "one sentence") -- corta em ~72 caracteres e acrescenta "…" se precisar.
+  const desc =
+    project.description.length > 72
+      ? project.description.slice(0, 71).trimEnd() + "…"
+      : project.description;
+
+  let tagsSvg = "";
+  let tx = pad;
+  const tagY = H - 34;
+  for (const tag of project.tags.slice(0, 3)) {
+    const tw = tag.length * 7 + 20;
+    const delay = tx * 6; // cada pill com um atraso levemente diferente
+    // rect E texto no MESMO <g class="cell">: assim os dois nascem/somem
+    // juntos (antes só o rect tinha a classe -- o texto da tag ficava
+    // "flutuando" sozinho durante a fase "clear" do loop).
+    tagsSvg += `<g class="cell" style="animation-delay:${delay}ms">
+      <rect x="${tx}" y="${tagY}" width="${tw}" height="22" rx="11" fill="${t.fgDim}" />
+      <text x="${tx + tw / 2}" y="${tagY + 15}" text-anchor="middle" fill="${t.fg}" font-size="11" font-family="monospace">${esc(tag)}</text>
+    </g>`;
+    tx += tw + 10;
+  }
+
+  const sampleTag = project.sample
+    ? `<text x="${W - pad}" y="28" text-anchor="end" fill="${t.textDim}" font-size="10" font-family="monospace">dados de exemplo</text>`
+    : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <style>${KEYFRAMES}</style>
+  ${sharedDefs(t, themeName)}
+  <rect width="${W}" height="${H}" fill="${t.bg}" rx="10" />
+  <rect class="cell" x="${pad}" y="26" width="10" height="10" rx="2" fill="${dotColor}" />
+  <text x="${pad + 20}" y="35" fill="${t.text}" font-size="16" font-family="monospace" font-weight="bold">${esc(project.name)}</text>
+  <text x="${pad}" y="66" fill="${t.textDim}" font-size="13" font-family="monospace">${esc(desc)}</text>
+  <text x="${pad}" y="88" fill="${t.textDim}" font-size="11" font-family="monospace">${esc(langName)}</text>
+  ${sampleTag}
+  <g filter="url(#glow)">${tagsSvg}</g>
+</svg>`;
+}
+
+// -----------------------------------------------------------------------
 // 5d) Cartoes de contato: um quadrado-icone por rede (GitHub, LinkedIn,
 //     Email -- sem Instagram, a pedido do Reynas), cada um num arquivo SVG
 //     separado. E separado (em vez de 1 SVG so com os 3) porque, quando o
@@ -795,9 +1002,13 @@ async function main() {
 
   await mkdir(OUT_DIR, { recursive: true });
 
+  const featured = computeFeaturedProjects(data);
+
   const jobs = [
     ["stats-dark.svg", renderStatsSVG(data, "dark")],
     ["stats-light.svg", renderStatsSVG(data, "light")],
+    ["languages-dark.svg", renderLanguagesSVG(data, "dark")],
+    ["languages-light.svg", renderLanguagesSVG(data, "light")],
     ["streak-dark.svg", renderStreakSVG(data, "dark")],
     ["streak-light.svg", renderStreakSVG(data, "light")],
     // about/stack nao dependem dos dados do GitHub (sao a trajetoria e a
@@ -808,6 +1019,10 @@ async function main() {
     ["about-light.svg", renderAboutSVG("light")],
     ["stack-dark.svg", renderStackSVG("dark")],
     ["stack-light.svg", renderStackSVG("light")],
+    ...featured.flatMap((p) => [
+      [`project-${slugify(p.name)}-dark.svg`, renderProjectCardSVG(p, "dark")],
+      [`project-${slugify(p.name)}-light.svg`, renderProjectCardSVG(p, "light")],
+    ]),
     ["footer-dark.svg", renderGitPushFooterSVG("dark")],
     ["footer-light.svg", renderGitPushFooterSVG("light")],
     ...CONTACTS.flatMap((c) => [
@@ -837,17 +1052,22 @@ export {
   fetchGithubStats,
   computeStreaks,
   computeLanguages,
+  computeFeaturedProjects,
   renderStatsSVG,
+  renderLanguagesSVG,
   renderStreakSVG,
   renderAboutSVG,
   renderStackSVG,
+  renderProjectCardSVG,
   renderContactIconSVG,
   renderGitPushFooterSVG,
+  FEATURED_PROJECTS,
   CONTACTS,
   THEMES,
   esc,
   square,
   block,
+  slugify,
   KEYFRAMES,
   USERNAME,
   OUT_DIR,

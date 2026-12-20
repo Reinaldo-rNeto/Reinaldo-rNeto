@@ -44,20 +44,39 @@ Nada da lista antiga foi removido — só reorganizado em 2 telas.
   <img src="assets/stack-light.svg" alt="engenharia de dados: Python, SQL, PostgreSQL, dbt, DuckDB, Spark, Trino, Iceberg, SeaweedFS, AWS, Power BI, Docker, Git, Jupyter — e, no verso do cartão: JavaScript, TypeScript, Java, React, Node.js, Express, Flask, FastAPI, PHP, MySQL, MongoDB, Figma, Vite, Tailwind, Supabase, GitHub, VS Code, LangChain, n8n, Obsidian, Chart.js" width="100%" />
 </picture>
 
-## 📊 stats & 🔥 streak
+## 📊 stats & 🗂️ languages & 🔥 streak
 
 <!--
-Esses dois cartões são gerados sozinhos pelo GitHub Actions
+Esses três cartões são gerados sozinhos pelo GitHub Actions
 (.github/workflows/update-readme-assets.yml), puxando meus dados REAIS do
 GitHub todo dia -- não são imagens estáticas. Ver README-ASSETS-SETUP.md pra
 configurar o token na primeira vez. O <picture> troca a versão escura/clara
-sozinho conforme o tema do GitHub de quem está vendo.
+sozinho conforme o tema do GitHub de quem está vendo. O cartão "languages"
+(grade 10x10 = 100 quadrados, cada um 1% do código) era antes um mosaico
+pequeno espremido dentro do "stats" -- virou cartão próprio pra bater com o
+prompt original (Neev) de forma exata.
 -->
+
+<table>
+<tr>
+<td width="50%" valign="top">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg" />
   <img src="assets/stats-light.svg" alt="GitHub stats" width="100%" />
 </picture>
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg" />
+  <img src="assets/languages-light.svg" alt="Linguagens de código, 1 quadrado = 1%" width="100%" />
+</picture>
+
+</td>
+</tr>
+</table>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg" />
@@ -66,62 +85,50 @@ sozinho conforme o tema do GitHub de quem está vendo.
 
 ## 🚀 projects `gh repo list --pinned`
 
+<!--
+Cada projeto é 1 arquivo SVG próprio (igual aos ícones de contato lá
+embaixo) -- nome, descrição e linguagem vêm direto da API do GitHub (puxados
+pelo mesmo generate-readme-assets.mjs), só as tags são escritas à mão aqui no
+script. Um <a> por fora de cada <picture>, porque um SVG carregado como
+imagem não deixa nada clicável por dentro.
+-->
+
 <table>
 <tr>
 <td width="50%" valign="top">
 
-**📁 [Churn_Preditivo_ATI](https://github.com/Reinaldo-rNeto/Churn_Preditivo_ATI)** `Public`
-
-Sistema de previsão de churn: EDA, Regressão Logística e Árvore de Decisão, com modelo empacotado e CLI pra gerar previsões em lote a partir de um CSV de clientes.
-
-🔴 Python · scikit-learn · pandas · joblib
+<a href="https://github.com/Reinaldo-rNeto/Churn_Preditivo_ATI"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-churn-preditivo-ati-dark.svg" /><img src="assets/project-churn-preditivo-ati-light.svg" alt="Churn_Preditivo_ATI" width="100%" /></picture></a>
 
 </td>
 <td width="50%" valign="top">
 
-**📁 [Hipotese_Churn](https://github.com/Reinaldo-rNeto/Hipotese_Churn)** `Public`
-
-Testes de hipótese (qui-quadrado e teste-t) validando estatisticamente os fatores que mais influenciam o churn, com CLI que gera relatório em Markdown.
-
-🔴 Python · SciPy · pandas · matplotlib
+<a href="https://github.com/Reinaldo-rNeto/Hipotese_Churn"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-hipotese-churn-dark.svg" /><img src="assets/project-hipotese-churn-light.svg" alt="Hipotese_Churn" width="100%" /></picture></a>
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-**📁 [Jarvis](https://github.com/Reinaldo-rNeto/Jarvis)** `Public`
-
-Assistente pessoal de IA com interface de holograma controlada por gestos de mão, via webcam e hand tracking em tempo real.
-
-🔴 Python · MediaPipe · TouchDesigner · OSC
+<a href="https://github.com/Reinaldo-rNeto/Jarvis"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-jarvis-dark.svg" /><img src="assets/project-jarvis-light.svg" alt="Jarvis" width="100%" /></picture></a>
 
 </td>
 <td width="50%" valign="top">
 
-**📁 [Finlu](https://github.com/TacitoF/Finlu)** `Public`
-
-PWA de finanças pessoais (orçamentos, metas, importação CSV, sync na nuvem) — codesenvolvido com [@TacitoF](https://github.com/TacitoF).
-
-🔴 JavaScript · Chart.js · Supabase
+<a href="https://github.com/TacitoF/Finlu"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-finlu-dark.svg" /><img src="assets/project-finlu-light.svg" alt="Finlu" width="100%" /></picture></a>
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-**📁 [Reinaldo-rNeto](https://github.com/Reinaldo-rNeto/Reinaldo-rNeto)** `Public`
-
-Este próprio README. Todo cartão de stats/streak é um SVG animado que se constrói sozinho em quadrados, atualizado todo dia pelo GitHub Actions.
-
-🔴 JavaScript · SVG · GitHub Actions · GraphQL
+<a href="https://github.com/Reinaldo-rNeto/Reinaldo-rNeto"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-reinaldo-rneto-dark.svg" /><img src="assets/project-reinaldo-rneto-light.svg" alt="Reinaldo-rNeto" width="100%" /></picture></a>
 
 </td>
 <td width="50%" valign="top">
 
 **📁 Hubbi** `Governo de PE`
 
-PWA hub mobile-first para aplicações web do Governo de Pernambuco (sem repositório público).
+PWA hub mobile-first para aplicações web do Governo de Pernambuco (sem repositório público — por isso não vira cartão animado, pra não inventar dado nenhum).
 
 🔴 Vite · React · TypeScript
 
