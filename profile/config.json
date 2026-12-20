@@ -20,24 +20,59 @@
     { "message": "init: primeiro estágio com dados, em Recife", "date": "2024" }
   ],
 
-  "_stack": "Até 16 ferramentas (8 por linha). 'icon' é o slug do simple-icons; se não existir lá, desenha um ícone de linha ('line' escolhe qual: database, cloud, chart, layers, iceberg, terminal).",
+  "_stack": "Faces do cartão de stack, que vira sozinho (12 s por face). A 1ª é a área atuante. Até 16 ferramentas por face (8 por linha). 'icon' = slug do simple-icons; sem logo lá, 'line' desenha um ícone de linha (database, cloud, chart, layers, iceberg, code, terminal).",
   "stack": [
-    { "name": "Python", "icon": "python" },
-    { "name": "SQL", "line": "database" },
-    { "name": "PostgreSQL", "icon": "postgresql" },
-    { "name": "dbt", "line": "layers" },
-    { "name": "DuckDB", "icon": "duckdb" },
-    { "name": "Spark", "icon": "apachespark" },
-    { "name": "Trino", "icon": "trino" },
-    { "name": "Iceberg", "line": "iceberg" },
-    { "name": "AWS", "line": "cloud" },
-    { "name": "Power BI", "line": "chart" },
-    { "name": "Docker", "icon": "docker" },
-    { "name": "Git", "icon": "git" },
-    { "name": "Jupyter", "icon": "jupyter" },
-    { "name": "pandas", "icon": "pandas" },
-    { "name": "JavaScript", "icon": "javascript" },
-    { "name": "React", "icon": "react" }
+    {
+      "title": "data engineering",
+      "items": [
+        { "name": "Python", "icon": "python" },
+        { "name": "SQL", "line": "database" },
+        { "name": "PostgreSQL", "icon": "postgresql" },
+        { "name": "dbt", "line": "layers" },
+        { "name": "DuckDB", "icon": "duckdb" },
+        { "name": "Spark", "icon": "apachespark" },
+        { "name": "Trino", "icon": "trino" },
+        { "name": "Iceberg", "line": "iceberg" },
+        { "name": "SeaweedFS", "line": "database" },
+        { "name": "AWS", "line": "cloud" },
+        { "name": "Power BI", "line": "chart" },
+        { "name": "pandas", "icon": "pandas" },
+        { "name": "Jupyter", "icon": "jupyter" },
+        { "name": "Docker", "icon": "docker" },
+        { "name": "Git", "icon": "git" }
+      ]
+    },
+    {
+      "title": "dev & web",
+      "items": [
+        { "name": "JavaScript", "icon": "javascript" },
+        { "name": "TypeScript", "icon": "typescript" },
+        { "name": "Java", "icon": "openjdk" },
+        { "name": "React", "icon": "react" },
+        { "name": "Node.js", "icon": "nodedotjs" },
+        { "name": "Express", "icon": "express" },
+        { "name": "Flask", "icon": "flask" },
+        { "name": "FastAPI", "icon": "fastapi" },
+        { "name": "PHP", "icon": "php" },
+        { "name": "MySQL", "icon": "mysql" },
+        { "name": "MongoDB", "icon": "mongodb" },
+        { "name": "Supabase", "icon": "supabase" },
+        { "name": "Vite", "icon": "vite" },
+        { "name": "Tailwind", "icon": "tailwindcss" }
+      ]
+    },
+    {
+      "title": "ferramentas & IA",
+      "items": [
+        { "name": "LangChain", "icon": "langchain" },
+        { "name": "n8n", "icon": "n8n" },
+        { "name": "GitHub", "icon": "github" },
+        { "name": "VS Code", "line": "code" },
+        { "name": "Figma", "icon": "figma" },
+        { "name": "Obsidian", "icon": "obsidian" },
+        { "name": "Chart.js", "icon": "chartdotjs" }
+      ]
+    }
   ],
 
   "_projects": "Exatamente 4 repositórios: nome, link, uma frase, linguagem principal e 2 ou 3 tags.",

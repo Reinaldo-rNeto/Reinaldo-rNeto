@@ -190,15 +190,20 @@ async function fontCSS(allText) {
 //   flip -> peça vira no eixo X (tiles da stack)
 //   dim  -> quadrado aleatório do header: aparece e depois apaga até 16%
 //   draw -> linha que se desenha (galho do git log)
-function makeAnimator() {
+//
+// cycle: duração do loop inteiro. Normalmente 12 s; o cartão de stack, que
+// tem várias faces, usa 12 s POR FACE (3 faces = loop de 36 s).
+function makeAnimator(cycle = CYCLE) {
   const blocks = new Map();
-  const pct = (ms) => n2((ms / CYCLE) * 100);
+  const pct = (ms) => n2((ms / cycle) * 100);
 
-  function frames(type, ms) {
+  // clearMs (opcional) = quando esse elemento começa a sumir. Sem ele, some
+  // perto do fim do ciclo de 12 s, em onda, na mesma ordem em que apareceu.
+  function frames(type, ms, clearMs) {
     const a = pct(ms);
     const mid = pct(ms + POP * 0.6);
     const p = pct(ms + POP);
-    const clear = CLEAR_AT + ms * 0.12; // limpa em onda, na mesma ordem
+    const clear = clearMs ?? CLEAR_AT + ms * 0.12; // limpa em onda, na mesma ordem
     const c = pct(clear);
     const e = pct(clear + 320);
     switch (type) {
@@ -227,13 +232,14 @@ function makeAnimator() {
 
   return {
     // Devolve o nome da classe pra usar no elemento (ex.: class="a p12").
-    cls(type, ms) {
+    cls(type, ms, clearMs) {
       const q = Math.max(0, Math.round(ms / 50) * 50);
-      const name = `${type[0]}${type[1]}${q / 50}`;
+      const cq = clearMs === undefined ? undefined : Math.round(clearMs / 50) * 50;
+      const name = `${type[0]}${type[1]}${q / 50}` + (cq === undefined ? "" : `_${cq / 50}`);
       if (!blocks.has(name)) {
         blocks.set(
           name,
-          `@keyframes ${name}{${frames(type, q)}}.${name}{animation:${name} ${CYCLE}ms ease-in-out infinite}`
+          `@keyframes ${name}{${frames(type, q, cq)}}.${name}{animation:${name} ${cycle}ms ease-in-out infinite}`
         );
       }
       return `a ${name}`;
@@ -302,6 +308,7 @@ const LINE_ICONS = {
     '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   cloud: '<path d="M7 19h10a5 5 0 0 0 .6-9.96A7 7 0 0 0 4.3 11.2 4 4 0 0 0 7 19z"/>',
   chart: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
+  code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
   layers: '<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".6"/>',
   iceberg: '<path d="M2 12h20" opacity=".6"/><path d="M8 12 11 5l2 3 2-2 3 6"/><path d="M5 12l3 8h8l3-8"/>',
   terminal: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3M12 15h6"/>',
@@ -635,35 +642,62 @@ async function aboutCard(theme) {
   return svgCard({ w: W, h: H, theme, body, anim, text });
 }
 
-// ----- 9.3 STACK: 8 tiles por linha, logo + nome, virando um a um
+// ----- 9.3 STACK: cartão de VÁRIAS FACES que vira sozinho
+// Face 1 = engenharia de dados (a área atuante); as outras = o resto.
+// Cada face tem até 16 ferramentas (8 por linha) e fica 12 s na tela:
+// os tiles viram um a um, a face segura legível, limpa, e entra a próxima.
+// Sem animação (prefers-reduced-motion) mostra só a face 1, parada.
+function stackFaces() {
+  const st = config.stack || [];
+  // aceita o formato antigo (lista simples) como uma face só
+  if (st.length && !st[0].items) return [{ title: "stack", items: st }];
+  return st;
+}
 async function stackCard(theme) {
   const t = THEMES[theme];
-  const anim = makeAnimator();
-  const tools = (config.stack || []).slice(0, 16);
+  const faces = stackFaces();
+  const anim = makeAnimator(CYCLE * faces.length);
   const W = FULL;
   const perRow = 8;
   const gap = 16;
   const pad = 32;
   const tile = (W - pad * 2 - gap * (perRow - 1)) / perRow;
   const top = 72;
-  const rowsN = Math.ceil(tools.length / perRow);
+  const maxItems = Math.max(...faces.map((f) => Math.min(16, f.items.length)));
+  const rowsN = Math.ceil(maxItems / perRow);
   const H = top + rowsN * tile + (rowsN - 1) * gap + 32;
   const iconColor = theme === "light" ? t.levels[3] : t.levels[4];
-  let body = titleBar(t, "stack", "ls ~/stack");
-  let text = "stackls ~/stack";
-  tools.forEach((tool, i) => {
-    const x = pad + (i % perRow) * (tile + gap);
-    const y = top + Math.floor(i / perRow) * (tile + gap);
-    text += tool.name;
-    const iconSize = 50;
-    body +=
-      `<g class="${anim.cls("flip", 150 + i * 150)}">` +
-      `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(tile)}" height="${n2(tile)}" rx="14" fill="${t.levels[0]}" stroke="${t.border}" stroke-width="1.2"/>` +
-      iconSVG({ slug: tool.icon, line: tool.line }, x + tile / 2 - iconSize / 2, y + 26, iconSize, iconColor) +
-      `<text x="${n2(x + tile / 2)}" y="${n2(y + tile - 22)}" font-size="15" text-anchor="middle" fill="${t.text}">${esc(tool.name)}</text>` +
-      `</g>`;
+  let body = titleBar(t, "stack", "ls ~/stack --área-atuante");
+  let text = "stackls ~/stack --área-atuante/";
+  let hideCSS = "";
+  faces.forEach((face, f) => {
+    const start = f * CYCLE; // quando essa face começa
+    const tools = face.items.slice(0, 16);
+    const faceClear = (i) => start + CLEAR_AT + i * 30; // some em onda no fim da face
+    let g = "";
+    // nome da face no canto direito: "data engineering  1/3"
+    const label = `${face.title}  ${f + 1}/${faces.length}`;
+    text += label;
+    g += `<g class="${anim.cls("fade", start + 50, faceClear(0))}"><text x="${W - 32}" y="44" font-size="15" text-anchor="end" fill="${t.muted}">${esc(label)}</text></g>`;
+    tools.forEach((tool, i) => {
+      const x = pad + (i % perRow) * (tile + gap);
+      const y = top + Math.floor(i / perRow) * (tile + gap);
+      text += tool.name;
+      const iconSize = 50;
+      g +=
+        `<g class="${anim.cls("flip", start + 150 + i * 150, faceClear(i))}">` +
+        `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(tile)}" height="${n2(tile)}" rx="14" fill="${t.levels[0]}" stroke="${t.border}" stroke-width="1.2"/>` +
+        iconSVG({ slug: tool.icon, line: tool.line }, x + tile / 2 - iconSize / 2, y + 26, iconSize, iconColor) +
+        `<text x="${n2(x + tile / 2)}" y="${n2(y + tile - 22)}" font-size="15" text-anchor="middle" fill="${t.text}">${esc(tool.name)}</text>` +
+        `</g>`;
+    });
+    body += `<g class="face${f}">${g}</g>`;
+    if (f > 0) hideCSS += `.face${f}`;
+    if (f > 0 && f < faces.length - 1) hideCSS += ",";
   });
-  return svgCard({ w: W, h: H, theme, body, anim, text });
+  // sem animação: só a face 1 aparece (as outras ficam escondidas)
+  const extraCSS = hideCSS ? `@media (prefers-reduced-motion:reduce){${hideCSS}{display:none}}` : "";
+  return svgCard({ w: W, h: H, theme, body, anim, text, extraCSS });
 }
 
 // ----- 9.4 STATS (meio cartão): torres de blocos em escala logarítmica
@@ -1023,7 +1057,7 @@ const readme = [
   `</p>`,
   ``,
   `<p align="center">`,
-  pic("stack", "Stack: " + (config.stack || []).map((x) => x.name).join(", "), "100%"),
+  pic("stack", "Stack — " + stackFaces().map((f) => `${f.title}: ${f.items.map((x) => x.name).join(", ")}`).join(" | "), "100%"),
   `</p>`,
   ``,
   `<p align="center">`,
