@@ -196,7 +196,7 @@ async function fontCSS(allText) {
 //   draw -> linha que se desenha (galho do git log)
 //
 // cycle: duração do loop inteiro. Normalmente 8 s; o cartão de stack, que
-// tem várias faces, usa 8 s POR FACE (3 faces = loop de 24 s).
+// tem várias faces, usa a soma das faces (cada uma com 1 s parada no máximo).
 function makeAnimator(cycle = CYCLE) {
   const blocks = new Map();
   const pct = (ms) => n2((ms / cycle) * 100);
@@ -650,8 +650,9 @@ async function aboutCard(theme) {
 
 // ----- 9.3 STACK: cartão de VÁRIAS FACES que vira sozinho
 // Face 1 = engenharia de dados (a área atuante); as outras = o resto.
-// Cada face tem até 16 ferramentas (8 por linha) e fica 8 s na tela:
-// os tiles viram um a um, a face segura legível, limpa, e entra a próxima.
+// Cada face tem até 16 ferramentas (8 por linha): os tiles viram um a um,
+// a face fica parada no máximo STACK_HOLD (1 s), limpa e entra a próxima.
+// Cada face dura só o necessário (face com menos tiles passa mais rápido).
 // Sem animação (prefers-reduced-motion) mostra só a face 1, parada.
 function stackFaces() {
   const st = config.stack || [];
@@ -659,10 +660,28 @@ function stackFaces() {
   if (st.length && !st[0].items) return [{ title: "stack", items: st }];
   return st;
 }
+const STACK_HOLD = 1000; // ms parado com a face pronta (máximo 1 s)
+const STACK_STEP = 150; // ms entre um tile e o próximo
+// Linha do tempo das faces: quando cada uma começa, quando começa a limpar,
+// e a duração total do loop (soma das faces).
+function stackTimeline(faces) {
+  let t = 0;
+  const out = faces.map((face) => {
+    const n = Math.min(16, face.items.length);
+    const builtAt = 150 + (n - 1) * STACK_STEP + POP; // último tile assentou
+    const clearAt = builtAt + STACK_HOLD; // fica parada no máximo 1 s
+    const length = clearAt + (n - 1) * 30 + 320 + 120; // limpa em onda + respiro
+    const slot = { start: t, clearAt: t + clearAt };
+    t += length;
+    return slot;
+  });
+  return { slots: out, total: t };
+}
 async function stackCard(theme) {
   const t = THEMES[theme];
   const faces = stackFaces();
-  const anim = makeAnimator(CYCLE * faces.length);
+  const timeline = stackTimeline(faces);
+  const anim = makeAnimator(timeline.total);
   const W = FULL;
   const perRow = 8;
   const gap = 16;
@@ -677,9 +696,9 @@ async function stackCard(theme) {
   let text = "stackls ~/stack --área-atuante/";
   let hideCSS = "";
   faces.forEach((face, f) => {
-    const start = f * CYCLE; // quando essa face começa
+    const start = timeline.slots[f].start; // quando essa face começa
     const tools = face.items.slice(0, 16);
-    const faceClear = (i) => start + CLEAR_AT + i * 30; // some em onda no fim da face
+    const faceClear = (i) => timeline.slots[f].clearAt + i * 30; // some em onda no fim da face
     let g = "";
     // nome da face no canto direito: "data engineering  1/3"
     const label = `${face.title}  ${f + 1}/${faces.length}`;
@@ -691,7 +710,7 @@ async function stackCard(theme) {
       text += tool.name;
       const iconSize = 50;
       g +=
-        `<g class="${anim.cls("flip", start + 150 + i * 150, faceClear(i))}">` +
+        `<g class="${anim.cls("flip", start + 150 + i * STACK_STEP, faceClear(i))}">` +
         `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(tile)}" height="${n2(tile)}" rx="14" fill="${t.levels[0]}" stroke="${t.border}" stroke-width="1.2"/>` +
         iconSVG({ slug: tool.icon, line: tool.line }, x + tile / 2 - iconSize / 2, y + 26, iconSize, iconColor) +
         `<text x="${n2(x + tile / 2)}" y="${n2(y + tile - 22)}" font-size="15" text-anchor="middle" fill="${t.text}">${esc(tool.name)}</text>` +
