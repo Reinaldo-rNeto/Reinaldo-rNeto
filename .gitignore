@@ -1,1 +1,7 @@
-assets/_preview/
+node_modules
+profile/data
+
+# arquivos do Claude nunca vão pro git
+CLAUDE.md
+CLAUDE.local.md
+.claude/

@@ -1,0 +1,82 @@
+{
+  "_leia_me": "Este é o ÚNICO arquivo que você edita. Mudou algo aqui? Dá push e a Action redesenha todos os cartões sozinha. Campos que começam com _ são só comentários.",
+
+  "username": "Reinaldo-rNeto",
+  "name": "REYNAS",
+  "role": "Engenheiro de Dados @ Xerlock Smart Gov",
+  "location": "Recife, Brasil",
+
+  "_photo": "Foto em profile/avatar.jpg (rosto nítido, fundo claro e liso). 'crop' é opcional: frações 0-1 da imagem (left, top, width, height) pra recortar do cabelo ao queixo.",
+  "photo": {
+    "file": "avatar.jpg",
+    "crop": null
+  },
+
+  "_about": "Do mais novo pro mais antigo, como mensagens de commit. O primeiro ganha o (HEAD -> main).",
+  "about": [
+    { "message": "build: pipelines de dados na Xerlock Smart Gov", "date": "hoje" },
+    { "message": "learn: lakehouse com Iceberg, Trino e Spark", "date": "esta semana" },
+    { "message": "ship: pipeline dbt + DuckDB com dados do Recife 156", "date": "dez 2026" },
+    { "message": "init: primeiro estágio com dados, em Recife", "date": "2024" }
+  ],
+
+  "_stack": "Até 16 ferramentas (8 por linha). 'icon' é o slug do simple-icons; se não existir lá, desenha um ícone de linha ('line' escolhe qual: database, cloud, chart, layers, iceberg, terminal).",
+  "stack": [
+    { "name": "Python", "icon": "python" },
+    { "name": "SQL", "line": "database" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "dbt", "line": "layers" },
+    { "name": "DuckDB", "icon": "duckdb" },
+    { "name": "Spark", "icon": "apachespark" },
+    { "name": "Trino", "icon": "trino" },
+    { "name": "Iceberg", "line": "iceberg" },
+    { "name": "AWS", "line": "cloud" },
+    { "name": "Power BI", "line": "chart" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Git", "icon": "git" },
+    { "name": "Jupyter", "icon": "jupyter" },
+    { "name": "pandas", "icon": "pandas" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "React", "icon": "react" }
+  ],
+
+  "_projects": "Exatamente 4 repositórios: nome, link, uma frase, linguagem principal e 2 ou 3 tags.",
+  "projects": [
+    {
+      "name": "Churn_Preditivo_ATI",
+      "url": "https://github.com/Reinaldo-rNeto/Churn_Preditivo_ATI",
+      "description": "Modelo preditivo de churn desenvolvido para uso interno da ATI-PE.",
+      "language": "Jupyter Notebook",
+      "tags": ["scikit-learn", "pandas", "joblib"]
+    },
+    {
+      "name": "Hipotese_Churn",
+      "url": "https://github.com/Reinaldo-rNeto/Hipotese_Churn",
+      "description": "Testes de hipótese sobre churn, feitos para uso interno da ATI-PE.",
+      "language": "Jupyter Notebook",
+      "tags": ["SciPy", "pandas", "matplotlib"]
+    },
+    {
+      "name": "Jarvis",
+      "url": "https://github.com/Reinaldo-rNeto/Jarvis",
+      "description": "Assistente pessoal de IA com holograma controlado por gestos das mãos.",
+      "language": "Python",
+      "tags": ["MediaPipe", "TouchDesigner", "OSC"]
+    },
+    {
+      "name": "Finlu",
+      "url": "https://github.com/TacitoF/Finlu",
+      "description": "PWA de finanças pessoais: orçamentos, metas, CSV e sync na nuvem.",
+      "language": "JavaScript",
+      "tags": ["Chart.js", "Supabase", "PWA"]
+    }
+  ],
+
+  "_links": "Os 4 botões. TROQUE o instagram pelo seu (ex.: https://www.instagram.com/seuusuario).",
+  "links": {
+    "instagram": "https://www.instagram.com/",
+    "github": "https://github.com/Reinaldo-rNeto",
+    "linkedin": "https://www.linkedin.com/in/reinaldo-rodrigues-49b850225",
+    "email": "reinaldo.rneto941@gmail.com"
+  }
+}
