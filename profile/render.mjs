@@ -22,7 +22,7 @@
 //     com as letras que aquele cartão usa (fica leve).
 //   - "E se não tiver dados do GitHub?" -> usa dados de EXEMPLO e coloca o
 //     selo "Sample data" nos cartões que dependem deles. Nunca inventa número.
-//   - "Como funciona o loop?" -> todo cartão tem um ciclo de 12 s:
+//   - "Como funciona o loop?" -> todo cartão tem um ciclo de 8 s:
 //     constrói (quadrados pipocando em onda) -> fica parado e legível ->
 //     limpa -> constrói de novo. Sem animação (prefers-reduced-motion), mostra
 //     o cartão pronto e parado.
@@ -77,10 +77,14 @@ const HALF = 630;
 // ---------------------------------------------------------------------------
 // 2) TEMPO DA ANIMAÇÃO
 // ---------------------------------------------------------------------------
-// Um ciclo inteiro dura 12 s (o modelo pede entre 10 e 14). Tudo constrói nos
-// primeiros ~4 s, fica pronto e parado até 10,4 s e então limpa em onda.
-const CYCLE = 12000; // ms
-const CLEAR_AT = 10400; // ms — quando começa a limpar
+// Um ciclo inteiro dura 8 s. Tudo constrói nos primeiros ~3-4 s, fica pronto
+// e parado até 6,4 s e então limpa em onda e recomeça (no stack, passa pra
+// próxima face). As animações em si (o pop, o flip, a queda) têm a mesma
+// velocidade de antes: só o tempo PARADO entre uma rodada e outra encurtou.
+// Quer mais rápido ou mais lento? Mexa só nesses dois números (o CLEAR_AT
+// precisa ficar uns 1,6 s antes do fim do CYCLE, pra dar tempo de limpar).
+const CYCLE = 8000; // ms
+const CLEAR_AT = 6400; // ms — quando começa a limpar
 const POP = 380; // ms — quanto dura o "pop" de cada quadrado
 
 // ---------------------------------------------------------------------------
@@ -191,14 +195,14 @@ async function fontCSS(allText) {
 //   dim  -> quadrado aleatório do header: aparece e depois apaga até 16%
 //   draw -> linha que se desenha (galho do git log)
 //
-// cycle: duração do loop inteiro. Normalmente 12 s; o cartão de stack, que
-// tem várias faces, usa 12 s POR FACE (3 faces = loop de 36 s).
+// cycle: duração do loop inteiro. Normalmente 8 s; o cartão de stack, que
+// tem várias faces, usa 8 s POR FACE (3 faces = loop de 24 s).
 function makeAnimator(cycle = CYCLE) {
   const blocks = new Map();
   const pct = (ms) => n2((ms / cycle) * 100);
 
   // clearMs (opcional) = quando esse elemento começa a sumir. Sem ele, some
-  // perto do fim do ciclo de 12 s, em onda, na mesma ordem em que apareceu.
+  // perto do fim do ciclo de 8 s, em onda, na mesma ordem em que apareceu.
   function frames(type, ms, clearMs) {
     const a = pct(ms);
     const mid = pct(ms + POP * 0.6);
@@ -584,9 +588,11 @@ async function headerCard(theme) {
     `<stop offset=".5" stop-color="#fff" stop-opacity="${theme === "light" ? 0.55 : 0.35}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
     `<clipPath id="nameclip"><rect x="${gx}" y="${sweepY}" width="${n2(cols * ncell)}" height="${n2(sweepH)}"/></clipPath></defs>` +
     `<g clip-path="url(#nameclip)"><rect class="sweep" x="${gx - 200}" y="${sweepY}" width="180" height="${n2(sweepH)}" fill="url(#sw)"/></g>`;
+  // a luz passa logo depois que o nome terminou de acender (~3 s a 4,2 s)
+  const sp = (ms) => n2((ms / CYCLE) * 100);
   const sweepCSS =
     `.sweep{opacity:0;animation:sweep ${CYCLE}ms linear infinite}` +
-    `@keyframes sweep{0%,25%{opacity:0;transform:translateX(0)}27%{opacity:1}40%{opacity:1}42%,100%{opacity:0;transform:translateX(${n2(cols * ncell + 220)}px)}}`;
+    `@keyframes sweep{0%,${sp(3000)}%{opacity:0;transform:translateX(0)}${sp(3150)}%{opacity:1}${sp(4050)}%{opacity:1}${sp(4200)}%,100%{opacity:0;transform:translateX(${n2(cols * ncell + 220)}px)}}`;
 
   // Cargo e cidade embaixo do nome.
   const role = config.role || "";
@@ -644,7 +650,7 @@ async function aboutCard(theme) {
 
 // ----- 9.3 STACK: cartão de VÁRIAS FACES que vira sozinho
 // Face 1 = engenharia de dados (a área atuante); as outras = o resto.
-// Cada face tem até 16 ferramentas (8 por linha) e fica 12 s na tela:
+// Cada face tem até 16 ferramentas (8 por linha) e fica 8 s na tela:
 // os tiles viram um a um, a face segura legível, limpa, e entra a próxima.
 // Sem animação (prefers-reduced-motion) mostra só a face 1, parada.
 function stackFaces() {
