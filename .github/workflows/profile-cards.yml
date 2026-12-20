@@ -1,0 +1,56 @@
+# profile-cards.yml - redesenha os cartoes do README sozinho
+# Roda: todo dia, na mao (Actions > Profile cards > Run workflow) e quando
+# voce da push mudando algo em profile/ (menos profile/cards/).
+# Usa o GITHUB_TOKEN que o proprio GitHub cria: nao precisa criar token.
+# Se falhar no push: Settings > Actions > General > Workflow permissions >
+# "Read and write permissions" > Save, e rode de novo.
+name: Profile cards
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "profile/**"
+      - "!profile/cards/**"
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias (versoes travadas)
+        run: npm ci
+
+      - name: Buscar os numeros reais no GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node profile/fetch.mjs
+
+      - name: Desenhar os cartoes e o README
+        run: node profile/render.mjs
+
+      - name: Commitar so se algo mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile/cards
+          if git diff --cached --quiet; then
+            echo "Nada mudou hoje - sem commit."
+          else
+            git commit -m "chore(profile): atualiza os cartoes"
+            git push
+          fi
