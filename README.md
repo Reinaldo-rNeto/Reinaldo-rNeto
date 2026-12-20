@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img src="profile/cards/stack-light.svg" alt="Stack: Python, SQL, PostgreSQL, dbt, DuckDB, Spark, Trino, Iceberg, AWS, Power BI, Docker, Git, Jupyter, pandas, JavaScript, React" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img src="profile/cards/stack-light.svg" alt="Stack — data engineering: Python, SQL, PostgreSQL, dbt, DuckDB, Spark, Trino, Iceberg, SeaweedFS, AWS, Power BI, pandas, Jupyter, Docker, Git | dev &amp; web: JavaScript, TypeScript, Java, React, Node.js, Express, Flask, FastAPI, PHP, MySQL, MongoDB, Supabase, Vite, Tailwind | ferramentas &amp; IA: LangChain, n8n, GitHub, VS Code, Figma, Obsidian, Chart.js" width="100%"></picture>
 </p>
 
 <p align="center">
